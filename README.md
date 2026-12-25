@@ -1,123 +1,148 @@
-# AI-Powered Pottery Marketplace with IoT Integration
+# Mati — Handmade Pottery Marketplace
 
-Mati is a handmade-pottery marketplace for Bangladesh: a customer storefront, an admin dashboard and a REST API, on Firebase (Authentication + Firestore) and Vercel, with a planned ESP32-S3 device for potters.
+Mati helps potters in Bangladesh sell online without having to write a product listing. Potters submit a photo through a Bangla interface, an administrator reviews and publishes the piece, and customers can browse the collection and request an order.
 
-**Demo video:** [Watch on YouTube](https://www.youtube.com/watch?v=BntG-A9cGMc)
+**[Visit the shop](https://mati-marketplace.vercel.app/)** · [Potter app](https://mati-marketplace.vercel.app/potter) · [Admin dashboard](https://mati-admin-mu.vercel.app/login) · [Watch the demo](https://www.youtube.com/watch?v=BntG-A9cGMc)
 
-Requirements: [docs/cloudcamp.pdf](docs/cloudcamp.pdf) · Design and roadmap: [docs/README.md](docs/README.md) (analysis, architecture, database, API, roadmap)
+![Terracotta vessel, tea cups and a bowl in the Mati storefront banner](web/public/images/clay-studio.jpg)
 
-## Features
+**Team Shinigami** · International AI Builders Congress finalist
 
-**Built**
-* **[Mati assistant](docs/MATI_CHAT.md)**: Bengali and English chat with Firestore catalogue retrieval, pottery guides, Gemini summaries and direct product links.
-* **[Potter photo submissions](docs/POTTER_PHOTOS.md)**: linked potters can sign in at /potter, capture or select a photo, preview it and save it privately in Firestore for review. Admins can approve photos, generate a Gemini draft or enter details manually, edit the draft, and publish with a price and stock.
-* **Customer marketplace** (`web/`): browse and filter products and categories, product details, featured potters, cart, checkout with Bangladesh districts, order confirmation, order tracking, sign-in, profile, saved addresses and order history.
-* **Admin dashboard** (`admin/`): role-based sign-in (`admin`, `superadmin`), overview and activity, order management, product lists, search, admin list (superadmin only).
-* **Potter and device management**: register potters, register and assign devices, issue and revoke device credentials, device events and audit trail.
-* **Device API**: authenticated heartbeat endpoint for devices.
-* **Security**: Zod-validated input on every route, Firebase ID-token checks, role checks, rate limits, CORS allow-list, Helmet, deny-all Firestore rules.
-* **Demo mode**: fixed demo accounts and a demo login panel for judges (development only, see [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md)).
+## Explore the marketplace
 
-**Planned, not built yet**
-* ESP32 photo upload, ESP32-S3 firmware and notifications.
+Open the [collection](https://mati-marketplace.vercel.app/shop) without signing in. Search for **Shapla**, open a product and check its price and availability. Try the **মাটি সহকারী** chat with “৫০০ টাকার মধ্যে কী আছে?” or “How do I clean a clay pot?”
 
-## What is used
+> The public site uses live inventory. Stop before **Send order request** when exploring. Submitting an order reserves stock. The potter and admin interfaces require authorized accounts.
 
-| Layer | Technology |
-|-------|------------|
-| Customer site and admin | React, React Router, Vite, Tailwind CSS, Axios |
-| API | Node.js, Express, Zod, Helmet, express-rate-limit, Pino |
-| Auth and database | Firebase Authentication, Cloud Firestore (Firebase Admin SDK on the server) |
-| Local development | Firebase emulators (Firestore, Auth) |
-| Hosting | Vercel Hobby (three projects) on the Firebase Spark plan, free tier only |
-| Testing | Node test runner (backend, web, admin), Firebase rules unit testing |
-| Optional listing drafts | Gemini API |
-| Planned | ESP32-S3 firmware |
+## How it works
 
-## Workflow
+1. **Submit a photo.** A linked potter uses a phone or laptop camera, or selects an image from the gallery. The potter can preview the image, retake it and check the review status in Bangla.
+2. **Review and publish.** An admin approves or rejects the private submission. With consent, Gemini can draft a name, description, category, material and tags. The admin checks the draft or writes it manually, then sets the price and available quantity.
+3. **Request an order.** Customers filter products by category or price, add pieces to their cart and enter delivery details. Checkout reserves stock in a Firestore transaction. The buyer and potter agree on the final price by phone. Mati does not collect online payments.
+4. **Track delivery.** Admins record contact, confirmation, processing, dispatch and delivery. Guests use a private tracking link. Signed-in customers can also view order history. Cancelling an eligible order restores the reserved stock.
 
-1. **Admin setup:** an operator creates admin accounts with a trusted script (there is no public sign-up for admins).
-2. **Onboarding:** an admin registers a potter, then registers a device and assigns it to that potter. Credentials are issued once and can be revoked.
-3. **Listing:** products are stored in Firestore. Today they are seeded demo data; device photo upload and AI-drafted listings are planned.
-4. **Shopping:** a customer browses, adds to cart, checks out and gets an order confirmation. Orders can be tracked and appear in the account history.
-5. **Fulfilment:** admins open Orders, record contact, confirm the agreed unit price, then process, ship and deliver. Cancelling before shipping releases the reserved stock. Customers can refresh tracking or leave the detail page open for automatic updates.
-6. **Development flow:** audit, plan, approve, implement, verify, as described in [AGENTS.md](AGENTS.md).
+### Bilingual shopping assistant
 
-Both clients call the Express API, which verifies the Firebase token and role, validates input and talks to Firestore. The browser never reads Firestore directly.
+Mati uses **retrieval-augmented generation (RAG)** to answer questions in Bangla and English. The API matches keywords against the public Firestore catalogue and five pottery guides. It checks up to 48 available products and returns up to three matching product cards.
 
-## Project layout
+Gemini can summarize the retrieved information. The API supplies prices, stock and links directly from the catalogue. If generation is unavailable, the assistant still returns matching products or guide text. See [how retrieval and fallback work](docs/MATI_CHAT.md).
 
-| Folder | Purpose | Dev port |
-|--------|---------|----------|
-| `backend/` | Node.js + Express REST API | 4000 |
-| `web/` | Customer marketplace (React, Vite, Tailwind) | 5173 |
-| `admin/` | Admin dashboard (React, Vite, Tailwind) | 5174 |
+## Architecture
 
-`firmware/` (ESP32-S3) and `tools/device-simulator/` are created in the phases that need them.
+| Application | Responsibilities | Stack | Local URL |
+| --- | --- | --- | --- |
+| [Customer and potter web app](web/) | Storefront, photo capture, chat, checkout and tracking | React, Vite, Tailwind CSS | [localhost:5173](http://localhost:5173/) |
+| [Admin dashboard](admin/) | Photo review, publishing, inventory and orders | React, Vite, Tailwind CSS | [localhost:5174](http://localhost:5174/) |
+| [REST API](backend/) | Authorization, validation, transactions and Gemini requests | Node.js, Express, Zod, Firebase Admin SDK | [API health](http://localhost:4000/api/health) |
 
-## Prerequisites
-Node.js 22+ (developed on Node 24) and npm. For the Firebase emulators (local database): **Java 21+** (`winget install EclipseAdoptium.Temurin.21.JDK`, then a new terminal). `npm run emulators` tells you plainly if Java is missing; without the emulators the admin login cannot work locally. To use a real Firebase project instead, follow [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
+Both clients use **Firebase Authentication** for sign-in and call the Express API for data. The API verifies identity and permissions before accessing **Cloud Firestore**. Firestore rules deny direct browser access.
+
+The browser compresses each submission to a JPEG of at most 300 KiB before base64 encoding. The API validates it and stores it in Firestore under the potter’s record. The deployed photo workflow requires neither Firebase Cloud Storage nor dedicated hardware.
+
+<details>
+<summary>Device support and original proposal</summary>
+
+The [original proposal](docs/cloudcamp.pdf) described an ESP32-S3 camera. The repository includes device registration, assignment, credential management and an authenticated heartbeat endpoint. Dedicated camera firmware, device photo uploads and hardware notifications remain outside the current release. See [device management](docs/POTTER_DEVICE_MANAGEMENT.md).
+
+</details>
 
 ## Run locally
+
+Use the Firebase emulators for development. You need **Node.js 24.x** for the API, **Node.js 22.x** for both frontends, **npm** and **Java 21 or newer** for the emulators. Use a Node version manager to switch versions between terminals.
+
+### 1. Configure a local environment
+
+From the repository root, copy the example files on a fresh checkout. If you already have local configuration, preserve it and check the target project before running any seed commands.
+
 ```powershell
-# 1. Firebase emulators (terminal 1). Data persists between runs in backend/emulator-data (Ctrl+C to stop)
-cd backend
-npm install
-npm run emulators                # Firestore :8080, Auth :9099, Storage :9199
-
-# 2. Backend (terminal 2)
-cd backend
-Copy-Item .env.example .env      # then enable the emulator block (or fill in a real project)
-npm run check:firebase           # validates config + read-only connectivity probe
-npm run dev                      # http://localhost:4000/health  and  /health/ready
-
-# 3. Customer site (new terminal)
-cd web
-npm install
-Copy-Item .env.example .env.local   # add the VITE_FIREBASE_* values (see FIREBASE_SETUP.md §6)
-npm run dev                      # http://localhost:5173
-
-# 4. Admin dashboard (new terminal)
-cd admin
-npm install
-Copy-Item .env.example .env.local
-npm run dev                      # http://localhost:5174
-```
-The customer site shows **API: online** (backend reachable, CORS OK) and **Firebase: configured** (web Firebase settings valid). The backend refuses to start with an invalid Firebase configuration and says why.
-
-### Product images (Spark plan, demo only)
-Demo product images are static files in `web/public/images/products/` (paths like `/images/products/clay-vase.jpg` stored in Firestore `products.images[]`). No Cloud Storage, no Blaze plan, no paid image host. Run `cd backend; npm run seed:images` after seeding to assign them. These are for demo products only; future ESP32 image uploads will require a suitable cloud storage solution. Details: [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) §4.
-
-### Deployment
-Three Vercel projects (API as a serverless function, web, admin) on the Firebase Spark plan: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-
-### Judge demo accounts
-Fixed **DEMO** accounts (superadmin, admin, customer, plus a DEMO potter record), a "Demo login" panel and a confidential credentials sheet are described in [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md). Passwords are never committed.
-
-### Admin dashboard (Phase 3)
-The admin app needs `VITE_FIREBASE_*` in `admin/.env.local` (for the emulators, `admin/.env.example` explains placeholder values) and an administrator account. Admins are created **only** by the trusted operator script — there is no sign-up and no API that grants a role:
-```powershell
-cd backend
-node scripts/seed-demo.js          # optional: realistic demo data (emulator-only, refuses real projects)
-node --env-file=.env scripts/manage-admin.js grant --email you@example.com --name "Your Name" --role superadmin --create
-```
-Then sign in at http://localhost:5174. Full guide, hardening checklist and troubleshooting: [docs/ADMIN_AUTH.md](docs/ADMIN_AUTH.md).
-
-## Test
-```powershell
-cd backend; npm test                 # 41 unit tests, no emulator needed
-cd backend; npm run test:emulator    # 43 integration, admin-API and security-rules tests (needs Java 21+)
-cd web;     npm test; npm run build  # 4 tests
-cd admin;   npm test; npm run build  # 7 tests
+if (!(Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+if (!(Test-Path web/.env.local)) { Copy-Item web/.env.example web/.env.local }
+if (!(Test-Path admin/.env.local)) { Copy-Item admin/.env.example admin/.env.local }
 ```
 
-## Configuration and secrets
-* Never commit `.env*` files (only `.env.example`). Backend secrets (Firebase service account, Gemini key) are read from environment variables only; see `backend/.env.example`.
-* Frontend `VITE_*` variables are **public** by design — never put secrets in them (the web app refuses to start if it finds an Admin credential there).
-* `CORS_ORIGINS` must list the deployed customer and admin origins.
+Set these values in `backend/.env`. Leave production credentials and the storage bucket unset.
 
-## Troubleshooting
-* *API badge says offline*: backend not running, `VITE_API_URL` wrong, or the frontend origin is missing from `CORS_ORIGINS` (restart the backend after editing `.env`).
-* *`VITE_API_URL is not set`*: create `.env.local` from `.env.example`, restart `npm run dev`.
-* *Port already in use*: the Vite ports are fixed (`strictPort`) so CORS settings stay predictable; stop the process using the port.
-* *Backend exits with "Invalid environment configuration"*: the message names the offending variable.
+```dotenv
+NODE_ENV=development
+PORT=4000
+CORS_ORIGINS=http://localhost:5173,http://localhost:5174
+FIREBASE_PROJECT_ID=demo-pottery
+FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
+FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199
+```
+
+The local launcher starts all three emulator services. The API requires all three host settings to prevent a mixed local and production configuration.
+
+Use the following **emulator-only** values in both `web/.env.local` and `admin/.env.local`.
+
+```dotenv
+VITE_API_URL=http://localhost:4000/api
+VITE_FIREBASE_PROJECT_ID=demo-pottery
+VITE_FIREBASE_API_KEY=emulator-only
+VITE_FIREBASE_AUTH_DOMAIN=demo-pottery.firebaseapp.com
+VITE_FIREBASE_APP_ID=emulator-only
+VITE_USE_FIREBASE_EMULATORS=true
+VITE_FIREBASE_AUTH_EMULATOR_URL=http://127.0.0.1:9099
+```
+
+For optional AI generation, configure `GEMINI_API_KEY` in the backend environment only. Manual listing entry and catalogue retrieval work without it.
+
+### 2. Start the applications
+
+Open four terminals at the repository root. Start the emulators first and wait until they are ready. Run each command in its listed working directory.
+
+| Terminal | Directory | Commands in order |
+| --- | --- | --- |
+| 1 · Firebase emulators | `backend/` | `npm ci` → `npm run emulators` |
+| 2 · API | `backend/` | `npm run check:firebase` → `npm run dev` |
+| 3 · Storefront | `web/` | `npm ci` → `npm run dev` |
+| 4 · Dashboard | `admin/` | `npm ci` → `npm run dev` |
+
+Check [API readiness](http://localhost:4000/api/health/ready) and open the [local shop](http://localhost:5173/shop). The development emulators persist data in `backend/emulator-data/` on normal shutdown.
+
+### 3. Add sample data and configure access
+
+In another terminal, run these commands **only with the local emulators configured**. The image script writes to the database selected by the backend environment.
+
+```powershell
+cd backend
+npm run seed:demo
+npm run seed:images
+```
+
+- **Admin access** — Follow the [administrator setup guide](docs/ADMIN_AUTH.md). Only a trusted operator can grant an admin role.
+- **Potter access** — Link a Firebase Auth user to an active potter using the [photo submission guide](docs/POTTER_PHOTOS.md). Registering a potter alone does not grant sign-in access.
+- **Camera access** — Open [the local potter app](http://localhost:5173/potter) on the development machine. Use HTTPS when opening the app from a phone over the network and grant camera permission.
+
+## Tests and builds
+
+Run the commands from the indicated directory. Stop the development emulators before starting the integration suite so that the test runner can use its own clean instance.
+
+| Directory | Unit tests | Integration tests or production build |
+| --- | --- | --- |
+| `backend/` | `npm test` | `npm run test:emulator` |
+| `web/` | `npm test` | `npm run build` |
+| `admin/` | `npm test` | `npm run build` |
+
+## Deployment and security
+
+The API, storefront and dashboard run as separate Vercel Hobby projects. The backend exposes [health](https://mati-api-zeta.vercel.app/api/health) and [Firebase readiness](https://mati-api-zeta.vercel.app/api/health/ready) endpoints.
+
+- Keep Firebase service credentials and the Gemini key on the server. All `VITE_*` values are public.
+- Set `CORS_ORIGINS` to the trusted frontend origins and register the frontend domains in Firebase Authentication.
+- Keep emulator settings, demo mode, local credentials and private tracking links out of production builds and version control.
+
+See [Firebase setup](docs/FIREBASE_SETUP.md), [Vercel deployment](docs/DEPLOYMENT.md) and the [documentation index](docs/README.md). Earlier design documents describe the original hardware proposal.
+
+## Team Shinigami
+
+| Member | Role |
+| --- | --- |
+| Jerin Nusrat | Full-Stack Developer |
+| Md Alamin Ali | Backend Developer |
+| Efaz Ahmed Bhuiyan | AI Engineer |
+| Reazul Akter Zishan | Team Member |
+| Miftahul Jannat Mifta | Team Member |
+
+**Mentor** · Pial Hasan
