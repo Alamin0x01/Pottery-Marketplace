@@ -149,7 +149,7 @@ export function ShopPage() {
       <div className="flex flex-wrap items-center gap-3 border-y border-sand/70 py-4">
         <div className="relative min-w-56 flex-1">
           <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-clay-soft" />
-          <input type="search" aria-label="Search pottery" placeholder="Search vases, pots, planters…" value={text} maxLength={60} onChange={(e) => setText(e.target.value)} className={`${inputClass} !rounded-full !pl-10`} />
+          <input type="search" aria-label="Search pottery" placeholder="Search cups, jars, vases…" value={text} maxLength={60} onChange={(e) => setText(e.target.value)} className={`${inputClass} !rounded-full !pl-10`} />
         </div>
         <label className="flex items-center gap-2 text-sm text-clay-soft">
           <span className="sr-only sm:not-sr-only">Sort</span>
@@ -160,7 +160,7 @@ export function ShopPage() {
         <Button variant="secondary" size="sm" className="lg:hidden" onClick={() => setFiltersOpen((o) => !o)} aria-expanded={filtersOpen}><Icon name="filter" className="h-4 w-4" /> Filters</Button>
       </div>
 
-      <div className="grid gap-10 py-8 lg:grid-cols-[15rem_1fr]">
+      <div className="catalog-grid grid gap-6 py-8 lg:gap-10 lg:grid-cols-[15rem_1fr]">
         <aside aria-label="Filters" className={`${filtersOpen ? 'block animate-fade-in' : 'hidden'} lg:block`}>{sidebar}</aside>
 
         <section aria-live="polite" aria-busy={feed.loading}>

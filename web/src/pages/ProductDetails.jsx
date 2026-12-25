@@ -76,7 +76,7 @@ export function ProductDetailsPage() {
 
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
         <div className="animate-fade-in">
-          <div className="aspect-[4/3] overflow-hidden rounded-3xl bg-beige shadow-sm ring-1 ring-sand/60 lg:sticky lg:top-24">
+          <div className="aspect-square overflow-hidden rounded-2xl bg-beige shadow-sm ring-1 ring-sand/60 lg:sticky lg:top-24">
             <ProductImage src={product.imageUrl} alt={product.name} eager />
           </div>
         </div>
@@ -85,7 +85,7 @@ export function ProductDetailsPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-600">{product.category}</p>
           <h1 className="mt-2 text-4xl leading-tight text-clay-brown sm:text-5xl">{product.name}</h1>
           <p className="mt-4 text-3xl font-semibold text-terracotta-700">{formatBdt(product.price)}</p>
-          <p className="mt-1 text-xs text-clay-soft">Listed price per piece. The final price is agreed with the potter by phone.</p>
+          <p className="mt-1 text-xs text-clay-soft">Price per item. Confirm the final price with the potter by phone.</p>
           <p className={`mt-4 flex items-center gap-2 text-sm font-medium ${STOCK_TONE[stock.tone]}`}>
             <span className={`h-2 w-2 rounded-full ${stock.tone === 'in' ? 'bg-emerald-500' : stock.tone === 'low' ? 'bg-amber-500' : 'bg-red-500'}`} aria-hidden="true" />
             {stock.text}{!soldOut && stock.tone === 'in' && ` · ${product.stock} available`}

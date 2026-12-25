@@ -3,7 +3,7 @@ import { Brand } from './Brand.jsx';
 
 export function Footer() {
   return (
-    <footer className="mt-24 bg-clay-brown text-sand">
+    <footer className="mt-12 bg-[#302219] text-sand">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-2">
           <Brand light />
@@ -18,7 +18,7 @@ export function Footer() {
             <li><Link className="hover:text-white" to="/potter" lang="bn">কারিগরের ছবি পাঠান</Link></li>
             <li><Link className="hover:text-white" to="/shop?category=Kitchenware">Kitchenware</Link></li>
             <li><Link className="hover:text-white" to="/shop?category=Home%20Decoration">Home decoration</Link></li>
-            <li><Link className="hover:text-white" to="/shop?category=Garden">Garden</Link></li>
+            <li><Link className="hover:text-white" to="/shop?category=Tableware">Tableware</Link></li>
           </ul>
         </div>
         <div>
@@ -33,7 +33,7 @@ export function Footer() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-sand/70 sm:flex-row sm:justify-between sm:px-6">
           <p>© {new Date().getFullYear()} Mati. Handmade pottery from Bangladesh.</p>
-          <p>Orders are requests: no online payment is taken. The potter contacts you to agree the price.</p>
+          <p>The potter confirms your order by phone. No payment is taken online.</p>
         </div>
       </div>
     </footer>

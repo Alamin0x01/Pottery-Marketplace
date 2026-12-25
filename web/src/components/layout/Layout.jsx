@@ -1,3 +1,4 @@
+import '../../storefront.css';
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { MatiChat } from '../shop/MatiChat.jsx';
@@ -25,7 +26,7 @@ export function Layout() {
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
       <ScrollManager />
-      <div className="bg-[#284e40] px-3 py-2 text-center text-xs tracking-wide text-cream">Orders confirmed by phone <span aria-hidden="true" className="mx-2 text-[#e7bb91]">✦</span> No online payment</div>
+      <div className="bg-[#39271e] px-2 py-2 text-center text-[11px] tracking-wide sm:text-xs text-cream">Orders confirmed by phone <span aria-hidden="true" className="mx-2 text-[#e7bb91]">✦</span> No online payment</div>
       <Header />
       <main id="main" className="flex-1">
         <Outlet />

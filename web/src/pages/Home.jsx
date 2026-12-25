@@ -1,13 +1,16 @@
 import { Link } from 'react-router-dom';
 import { Container } from '../components/layout/Layout.jsx';
 import { CollectionHero } from '../components/shop/CollectionHero.jsx';
-import '../storefront.css';
+
 import { Icon } from '../components/ui/Icon.jsx';
 import { EmptyState, ErrorState } from '../components/ui/States.jsx';
 import { ProductCard, ProductCardSkeleton, ProductGrid } from '../components/shop/ProductCard.jsx';
 import { useAsync } from '../hooks/useAsync.js';
 import { storeApi } from '../services/storeApi.js';
-import { CATEGORY_BLURBS } from '../utils/constants.js';
+const categoryImages = {
+  Kitchenware: 'lidded-clay-pot', Tableware: 'clay-tea-cups', Storage: 'water-storage-jar',
+  'Home Decoration': 'clay-vase', Garden: 'leaf-pattern-pot',
+};
 
 function SectionHeading({ eyebrow, title, action }) {
   return (
@@ -38,9 +41,9 @@ function FeaturedProducts() {
   }, []);
   const { data, error, loading, reload } = state;
   return (
-    <section className="py-10 sm:py-14" aria-labelledby="featured-heading">
+    <section className="py-9 sm:py-12" aria-labelledby="featured-heading">
       <Container>
-        <SectionHeading eyebrow={data?.featured === false ? 'Fresh from the kiln' : 'Handpicked & new'} title={data?.featured === false ? 'New arrivals' : 'Shop the edit'} action={<ViewAll to="/shop">Shop all pottery</ViewAll>} />
+        <SectionHeading eyebrow={data?.featured === false ? 'Fresh from the kiln' : 'The Mati selection'} title={data?.featured === false ? 'New arrivals' : 'Featured pieces'} action={<ViewAll to="/shop">Shop all pottery</ViewAll>} />
         <span id="featured-heading" className="sr-only">Featured pottery</span>
         {error && !data ? (
           <ErrorState error={error} onRetry={reload} />
@@ -62,7 +65,7 @@ function PopularCategories() {
   return (
     <section className="bg-beige/50 py-16">
       <Container>
-        <SectionHeading eyebrow="Browse" title="Shop by category" />
+        <SectionHeading eyebrow="Collections" title="Shop by category" />
         {error && !data ? (
           <ErrorState error={error} onRetry={reload} compact />
         ) : loading && !data ? (
@@ -70,16 +73,15 @@ function PopularCategories() {
         ) : shown.length === 0 ? (
           <p className="text-clay-soft">Categories appear here as soon as pieces are listed.</p>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((c, i) => (
-              <li key={c.name} className="animate-fade-up" style={{ animationDelay: `${i * 60}ms` }}>
-                <Link to={`/shop?category=${encodeURIComponent(c.name)}`} className="group flex h-full items-center justify-between gap-4 rounded-3xl border border-sand bg-cream p-6 transition duration-300 hover:-translate-y-0.5 hover:border-terracotta-200 hover:shadow-lg">
+          <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {shown.map(c => (
+              <li key={c.name}>
+                <Link to={'/shop?category=' + encodeURIComponent(c.name)} className="collection-tile">
+                  <img loading="lazy" alt="" src={'/images/products/' + (categoryImages[c.name] ?? 'tableware-collection') + '.jpg'} />
                   <div>
-                    <h3 className="text-2xl text-clay-brown group-hover:text-terracotta-700">{c.name}</h3>
-                    <p className="mt-1 text-sm text-clay-soft">{CATEGORY_BLURBS[c.name]}</p>
-                    <p className="mt-3 text-xs font-medium uppercase tracking-wider text-terracotta-600">{c.count} {c.count === 1 ? 'piece' : 'pieces'}</p>
+                    <h3>{c.name}<Icon name="arrow" className="h-5 w-5 shrink-0" /></h3>
+                    <p>{c.count} {c.count === 1 ? 'piece' : 'pieces'}</p>
                   </div>
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-terracotta-50 text-terracotta-600 transition group-hover:bg-terracotta-600 group-hover:text-white"><Icon name="arrow" /></span>
                 </Link>
               </li>
             ))}

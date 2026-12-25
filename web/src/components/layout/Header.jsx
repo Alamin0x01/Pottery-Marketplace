@@ -81,6 +81,20 @@ export function Header() {
   const { count } = useCart();
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const [searching, setSearching] = useState(false);
+  const searchButton = useRef(null);
+  function closeSearch() {
+    setSearching(false);
+    searchButton.current?.focus();
+  }
+  function search(event) {
+    event.preventDefault();
+    const q = new FormData(event.currentTarget).get('q').trim();
+    setSearching(false);
+    navigate(q ? '/shop?q=' + encodeURIComponent(q) : '/shop');
+  }
+  useEffect(() => setSearching(false), [location.key]);
 
   useEffect(() => setOpen(false), [location.pathname, location.hash]);
 
@@ -94,17 +108,28 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-1">
-          <Link to="/shop" aria-label="Search products" className="rounded-full p-2 transition hover:bg-beige/70 lg:hidden"><Icon name="search" /></Link>
+          <button type="button" ref={searchButton} aria-label="Search products" aria-expanded={searching}
+            onClick={() => { setOpen(false); setSearching(!searching); }}
+            className="cursor-pointer rounded-full p-2 transition hover:bg-beige/70"><Icon name={searching ? 'close' : 'search'} /></button>
           <Link to="/cart" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`} className="relative rounded-full p-2 transition hover:bg-beige/70">
             <Icon name="bag" className="h-6 w-6" />
             {count > 0 && <span key={count} className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 animate-fade-in place-items-center rounded-full bg-terracotta-600 px-1 text-[11px] font-semibold text-white">{count}</span>}
           </Link>
           <UserMenu />
-          <button type="button" onClick={() => setOpen((o) => !o)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} className="rounded-full p-2 transition hover:bg-beige/70 lg:hidden">
+          <button type="button" onClick={() => { setSearching(false); setOpen((o) => !o); }} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} className="rounded-full p-2 transition hover:bg-beige/70 lg:hidden">
             <Icon name={open ? 'close' : 'menu'} />
           </button>
         </div>
       </div>
+      {searching && (
+        <form role="search" onSubmit={search} onKeyDown={e => { if (e.key === 'Escape') closeSearch(); }}
+          className="mx-auto flex max-w-3xl animate-fade-in items-center gap-2 px-4 pb-4">
+          <input type="search" name="q" autoFocus maxLength={60} aria-label="Find pottery" placeholder="Search cups, jars, vases…"
+            defaultValue={new URLSearchParams(location.search).get('q') ?? ''}
+            className="min-w-0 flex-1 rounded-full border border-sand bg-white px-5 py-3" />
+          <button className="cursor-pointer rounded-full bg-clay-brown px-5 py-3 text-sm font-medium text-cream">Search</button>
+        </form>
+      )}
       {open && (
         <nav aria-label="Mobile" className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain animate-fade-in border-t border-sand/60 bg-cream px-4 py-3 lg:hidden">
           {NAV.map((item) => <Link key={item.to} to={item.to} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-beige/60">{item.label}</Link>)}
