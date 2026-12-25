@@ -10,6 +10,7 @@ export function createDraftsRepository(db, auditLogs) {
     const row = await tx.get(potter.ref.collection('submissions').doc(photoId));
     if (!row.exists || row.get('potterId') !== id) throw ApiError.notFound('Photo not found.');
     if (row.get('status') !== 'approved') throw ApiError.conflict('Approve this photo first.');
+    if (row.get('productId')) throw ApiError.conflict('This draft has been published.');
     return row;
   }
 

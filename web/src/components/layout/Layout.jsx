@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { MatiChat } from '../shop/MatiChat.jsx';
 import { Header } from './Header.jsx';
 import { Footer } from './Footer.jsx';
 
@@ -29,6 +30,7 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <MatiChat />
     </div>
   );
 }

@@ -40,7 +40,7 @@ export function PottersListPage() {
     { key: 'place', header: 'Village, district', hideBelow: 'md', render: (p) => `${p.village}, ${p.district}` },
     { key: 'status', header: 'Status', render: (p) => <StatusBadge value={p.status} meta={POTTER_STATUS_META} /> },
     { key: 'registered', header: 'Registered', hideBelow: 'lg', render: (p) => <span className="text-charcoal-soft">{formatDateTime(p.registrationDate)}</span> },
-    { key: 'open', header: <span className="sr-only">Open</span>, hideBelow: 'sm', className: 'text-right', render: (p) => <Link to={`/potters/${p.id}`} className="text-xs font-medium text-terracotta-600 hover:text-terracotta-700">View</Link> },
+    { key: 'open', header: <span className="sr-only">Open</span>, hideBelow: 'sm', className: 'text-right', render: (p) => <Link to={`/potters/${p.id}`} className="text-xs font-medium text-terracotta-600 hover:text-terracotta-700">Review photos</Link> },
   ];
 
   return (
@@ -69,7 +69,7 @@ export function PottersListPage() {
           <EmptyState
             icon="potters"
             title={filtered ? 'No potters match these filters' : 'No potters registered yet'}
-            description={filtered ? 'Try a different search or clear the filters.' : 'Register the first potter to start assigning devices.'}
+            description={filtered ? 'Try a different search or clear the filters.' : 'Register a potter to start reviewing photos.'}
             action={!filtered && <Link to="/potters/new" className={`${BUTTON_BASE} ${BUTTON_VARIANTS.primary}`}>Register potter</Link>}
           />
         ) : (

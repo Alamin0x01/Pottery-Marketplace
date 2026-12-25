@@ -4,8 +4,8 @@ import { ButtonLink } from '../components/ui/Button.jsx';
 import { EmptyState, ErrorState, PageSpinner } from '../components/ui/States.jsx';
 import { OrderView } from '../components/shop/OrderView.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useAsync } from '../hooks/useAsync.js';
-import { storeApi } from '../services/storeApi.js';
+import { useTrackedOrder } from '../hooks/useTrackedOrder.js';
+
 
 /**
  * `/track/:id#<token>` for guests. The token lives in the URL fragment, which browsers never send to any server or
@@ -16,7 +16,7 @@ export function TrackOrderPage() {
   const { hash } = useLocation();
   const auth = useAuth();
   const token = hash.slice(1);
-  const { data: order, error, loading, reload } = useAsync((signal) => storeApi.order(id, token || undefined, signal), [id, token, auth.user?.uid]);
+  const { data: order, error, loading, reload } = useTrackedOrder(id, token || undefined, auth.user?.uid);
 
   return (
     <Container className="pb-10">
@@ -36,7 +36,7 @@ export function TrackOrderPage() {
         )
       ) : (
         <>
-          <OrderView order={order} />
+          <OrderView order={order} reload={reload} error={error} />
           <p className="mt-6 text-sm text-clay-soft">Phone number is partly hidden on this page. <Link to="/login" state={{ from: `/account/orders/${id}` }} className="underline">Sign in</Link> to see full details of orders linked to your account.</p>
         </>
       )}

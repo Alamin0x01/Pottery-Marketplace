@@ -3,7 +3,7 @@ import { OrderStatusBadge } from '../ui/Badge.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { ProductImage } from '../shop/ProductImage.jsx';
 import { ORDER_STATUS_META, ORDER_STEPS } from '../../utils/constants.js';
-import { formatBdt, formatDate, formatDateTime, formatPhone } from '../../utils/format.js';
+import { formatBdt, formatDateTime, formatPhone } from '../../utils/format.js';
 
 /** Horizontal (wrapping) progress through the normal order path. Cancelled orders show a notice instead. */
 export function OrderProgress({ status }) {
@@ -30,7 +30,7 @@ export function OrderProgress({ status }) {
 }
 
 /** Customer-facing order details. `order` is the customer-safe view from the API. */
-export function OrderView({ order }) {
+export function OrderView({ order, reload, error }) {
   const meta = ORDER_STATUS_META[order.status];
   const unit = order.negotiatedPrice ?? order.listedPrice;
   return (
@@ -42,9 +42,13 @@ export function OrderView({ order }) {
             <p className="font-mono text-lg text-clay-brown">{order.id}</p>
             <p className="text-sm text-clay-soft">Placed {formatDateTime(order.createdAt)}</p>
           </div>
-          <OrderStatusBadge status={order.status} />
+          <div className="flex flex-wrap items-center gap-3">
+            <span aria-live="polite"><OrderStatusBadge status={order.status} /></span>
+            {reload && <button type="button" className="text-sm text-terracotta-700 underline" onClick={() => reload()}>Refresh status</button>}
+          </div>
         </div>
-        {meta && <p className="mt-4 text-sm text-clay-brown">{meta.text}</p>}
+        {error && <p role="alert" className="mt-3 text-sm text-red-700">Could not refresh. Showing the last known status.</p>}
+        {meta && order.status !== 'cancelled' && <p className="mt-4 text-sm text-clay-brown">{meta.text}</p>}
         <div className="mt-6"><OrderProgress status={order.status} /></div>
       </section>
 
@@ -81,7 +85,7 @@ export function OrderView({ order }) {
         <section className="rounded-3xl border border-sand bg-white/70 p-6">
           <h2 className="text-xl text-clay-brown">History</h2>
           <ol className="mt-4 space-y-3 border-l-2 border-sand pl-5">
-            {[...order.timeline].reverse().map((t, i) => (
+            {order.timeline.map((t, i) => (
               <li key={`${t.status}-${t.timestamp}-${i}`} className="relative text-sm">
                 <span className="absolute -left-[1.6rem] top-1 h-2.5 w-2.5 rounded-full bg-terracotta-500 ring-4 ring-cream" aria-hidden="true" />
                 <p className="font-medium text-clay-brown">{ORDER_STATUS_META[t.status]?.label ?? t.status}</p>
@@ -91,7 +95,7 @@ export function OrderView({ order }) {
           </ol>
         </section>
       )}
-      <p className="text-xs text-clay-soft">Last updated {formatDate(order.updatedAt)}. The potter agrees the final price with you by phone; nothing is charged online.</p>
+      <p className="text-xs text-clay-soft">Last updated {formatDateTime(order.updatedAt)}. The potter agrees the final price with you by phone; nothing is charged online.</p>
     </div>
   );
 }

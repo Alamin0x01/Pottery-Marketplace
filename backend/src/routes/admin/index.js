@@ -1,3 +1,4 @@
+import { money } from '../../db/schemas/common.js';
 import { z } from 'zod';
 import { listingSchema } from '../../services/gemini.service.js';
 import { Router } from 'express';
@@ -24,6 +25,8 @@ import {
   emptyBody,
   listQuery,
   noQuery,
+  adminOrderParams,
+  orderStatusBody,
   ordersQuery,
   photoListQuery,
   photoParams,
@@ -62,6 +65,9 @@ export function createAdminRouter({ auth, repos, logger, config }) {
   router.get('/dashboard', validate({ query: noQuery }), c.dashboard);
   router.get('/activity', validate({ query: activityQuery }), c.activity);
   router.get('/orders', validate({ query: ordersQuery }), c.orders);
+  router.get('/orders/:id', validate({ params: adminOrderParams, query: noQuery }), c.order);
+  router.patch('/orders/:id/status', denyDemo,
+    validate({ params: adminOrderParams, query: noQuery, body: orderStatusBody }), c.changeOrderStatus);
   router.get('/products', validate({ query: productsQuery }), c.products);
   router.get('/search', validate({ query: searchQuery }), c.search);
   router.get('/admins', requireRole('superadmin'), validate({ query: listQuery }), c.admins);
@@ -75,6 +81,13 @@ export function createAdminRouter({ auth, repos, logger, config }) {
     validate({ params: photoParams, query: noQuery, body: photoReviewBody }), async (req, res) => {
       const { params, body } = req.valid;
       res.json(await repos.submissions.review(params.id, params.photoId, body.status, req.user.uid));
+    });
+
+  router.post('/potters/:id/photos/:photoId/publish', denyDemo,
+    validate({ params: photoParams, query: noQuery, body: z.strictObject({
+      price: money, stock: z.number().int().min(1).max(10000), version: z.number().int().positive(),
+    }) }), async (req, res) => {
+      res.status(201).json(await repos.products.publishSubmission(req.valid.params, req.valid.body, req.user.uid));
     });
 
   router.post('/potters/:id/photos/:photoId/generate', denyDemo, adminLimiter({ limit: 5 }),

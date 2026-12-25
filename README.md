@@ -9,16 +9,17 @@ Requirements: [docs/cloudcamp.pdf](docs/cloudcamp.pdf) · Design and roadmap: [d
 ## Features
 
 **Built**
-* **[Potter photo submissions](docs/POTTER_PHOTOS.md)**: linked potters can sign in at /potter, capture or select a photo, preview it and save it privately in Firestore for review.
+* **[Mati assistant](docs/MATI_CHAT.md)**: Bengali and English chat with Firestore catalogue retrieval, pottery guides, Gemini summaries and direct product links.
+* **[Potter photo submissions](docs/POTTER_PHOTOS.md)**: linked potters can sign in at /potter, capture or select a photo, preview it and save it privately in Firestore for review. Admins can approve photos, generate a Gemini draft or enter details manually, edit the draft, and publish with a price and stock.
 * **Customer marketplace** (`web/`): browse and filter products and categories, product details, featured potters, cart, checkout with Bangladesh districts, order confirmation, order tracking, sign-in, profile, saved addresses and order history.
-* **Admin dashboard** (`admin/`): role-based sign-in (`admin`, `superadmin`), overview and activity, orders and products lists, search, admin list (superadmin only).
+* **Admin dashboard** (`admin/`): role-based sign-in (`admin`, `superadmin`), overview and activity, order management, product lists, search, admin list (superadmin only).
 * **Potter and device management**: register potters, register and assign devices, issue and revoke device credentials, device events and audit trail.
 * **Device API**: authenticated heartbeat endpoint for devices.
 * **Security**: Zod-validated input on every route, Firebase ID-token checks, role checks, rate limits, CORS allow-list, Helmet, deny-all Firestore rules.
 * **Demo mode**: fixed demo accounts and a demo login panel for judges (development only, see [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md)).
 
 **Planned, not built yet**
-* ESP32 photo upload, AI draft listings with Gemini ([specs/001-gemini-listing](specs/001-gemini-listing/spec.md)), RAG, ESP32-S3 firmware, notifications, and publishing submitted photos to the catalogue. Product images today are static demo files.
+* ESP32 photo upload, ESP32-S3 firmware and notifications.
 
 ## What is used
 
@@ -30,7 +31,8 @@ Requirements: [docs/cloudcamp.pdf](docs/cloudcamp.pdf) · Design and roadmap: [d
 | Local development | Firebase emulators (Firestore, Auth) |
 | Hosting | Vercel Hobby (three projects) on the Firebase Spark plan, free tier only |
 | Testing | Node test runner (backend, web, admin), Firebase rules unit testing |
-| Planned | ESP32-S3 firmware, Gemini API |
+| Optional listing drafts | Gemini API |
+| Planned | ESP32-S3 firmware |
 
 ## Workflow
 
@@ -38,7 +40,7 @@ Requirements: [docs/cloudcamp.pdf](docs/cloudcamp.pdf) · Design and roadmap: [d
 2. **Onboarding:** an admin registers a potter, then registers a device and assigns it to that potter. Credentials are issued once and can be revoked.
 3. **Listing:** products are stored in Firestore. Today they are seeded demo data; device photo upload and AI-drafted listings are planned.
 4. **Shopping:** a customer browses, adds to cart, checks out and gets an order confirmation. Orders can be tracked and appear in the account history.
-5. **Fulfilment:** admins see orders, products and device activity in the dashboard.
+5. **Fulfilment:** admins open Orders, record contact, confirm the agreed unit price, then process, ship and deliver. Cancelling before shipping releases the reserved stock. Customers can refresh tracking or leave the detail page open for automatic updates.
 6. **Development flow:** audit, plan, approve, implement, verify, as described in [AGENTS.md](AGENTS.md).
 
 Both clients call the Express API, which verifies the Firebase token and role, validates input and talks to Firestore. The browser never reads Firestore directly.

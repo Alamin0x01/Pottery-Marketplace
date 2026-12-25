@@ -8,30 +8,6 @@ import { useAsync } from '../hooks/useAsync.js';
 import { storeApi } from '../services/storeApi.js';
 import { CATEGORY_BLURBS } from '../utils/constants.js';
 
-/** Decorative illustration of three pots (not a product photo). */
-function HeroArt() {
-  return (
-    <svg viewBox="0 0 520 460" className="mx-auto w-full max-w-lg" role="img" aria-label="Illustration of three terracotta pots">
-      <defs>
-        <linearGradient id="h1" x1="0" x2="1"><stop offset="0" stopColor="#8a4026" /><stop offset=".4" stopColor="#c2623d" /><stop offset="1" stopColor="#8a4026" /></linearGradient>
-        <linearGradient id="h2" x1="0" x2="1"><stop offset="0" stopColor="#6d3520" /><stop offset=".4" stopColor="#a8502f" /><stop offset="1" stopColor="#6d3520" /></linearGradient>
-        <linearGradient id="h3" x1="0" x2="1"><stop offset="0" stopColor="#9a5a38" /><stop offset=".4" stopColor="#cf8a5c" /><stop offset="1" stopColor="#9a5a38" /></linearGradient>
-      </defs>
-      <circle cx="260" cy="230" r="210" fill="#f5e0d5" />
-      <circle cx="260" cy="230" r="160" fill="#ecc4b0" opacity=".5" />
-      <ellipse cx="260" cy="410" rx="220" ry="20" fill="#4a3426" opacity=".14" />
-      <path d="M232 70h56v38c0 28 70 46 70 118 0 74-44 118-90 118s-90-44-90-118c0-72 54-90 54-118z" fill="url(#h1)" />
-      <ellipse cx="260" cy="70" rx="30" ry="7" fill="#6d3520" />
-      <path d="M176 270c50 18 118 18 168 0" stroke="#f5e0d5" strokeOpacity=".6" strokeWidth="6" fill="none" />
-      <path d="M72 300h96c10 26 14 52 4 78-6 16-26 32-52 32s-46-16-52-32c-10-26-6-52 4-78z" fill="url(#h2)" />
-      <ellipse cx="120" cy="300" rx="48" ry="9" fill="#5c2f20" />
-      <path d="M356 270h100c8 22 12 44 4 66-6 16-22 28-54 28s-48-12-54-28c-8-22-4-44 4-66z" fill="url(#h3)" />
-      <ellipse cx="406" cy="270" rx="50" ry="9" fill="#7a4a2e" />
-      <path d="M380 322c20 8 46 8 66 0" stroke="#fdf8f0" strokeOpacity=".55" strokeWidth="4" fill="none" />
-    </svg>
-  );
-}
-
 function SectionHeading({ eyebrow, title, action }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
@@ -157,20 +133,20 @@ const STEPS = [
 export function HomePage() {
   return (
     <>
-      <section className="relative overflow-hidden">
-        <Container className="grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#fffaf2] to-[#f4e5d3]">
+        <Container className="grid items-center gap-7 py-9 md:grid-cols-2 md:gap-12 md:py-12">
           <div className="animate-fade-up">
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-terracotta-600">Handmade in Bangladesh</p>
-            <h1 className="mt-4 text-5xl leading-[1.05] text-clay-brown sm:text-6xl">Pottery shaped by hand, straight from the village.</h1>
+            <h1 className="mt-4 text-5xl leading-[1.05] text-clay-brown sm:text-6xl">Pottery shaped <em className="block text-terracotta-600">by hand.</em></h1>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-clay-soft">
-              Discover terracotta vases, water pots, cookware and garden pieces made by traditional potters. Order from home and talk to the maker yourself.
+              Meet the makers behind the clay. Explore water pots, vases and cookware, then talk directly to the potter about your order.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink to="/shop" size="lg">Shop the collection <Icon name="arrow" className="h-5 w-5" /></ButtonLink>
               <ButtonLink to="/#how-it-works" size="lg" variant="secondary">How ordering works</ButtonLink>
             </div>
           </div>
-          <div className="animate-fade-in"><HeroArt /></div>
+          <img src="/images/products/clay-vase.jpg" alt="Handmade terracotta vase" width="1024" height="1024" className="mx-auto aspect-square w-full max-w-md rounded-b-3xl rounded-t-full object-cover shadow-lg" />
         </Container>
       </section>
 
@@ -186,7 +162,7 @@ export function HomePage() {
           </div>
           <div className="space-y-4 text-lg leading-relaxed text-sand">
             <p>Pottery has been part of village life in Bangladesh for generations. Clay is dug from the riverbank, shaped on the wheel or by hand, dried in the sun and fired in a kiln.</p>
-            <p>Mati is designed for potters who do not spend their day on phones or computers: a simple one-button device in the workshop is how a finished piece reaches this shop, where an admin reviews it before it is listed.</p>
+            <p>Potters photograph their work with a phone or laptop. Our team reviews each photo and checks the listing before it appears in the shop.</p>
           </div>
         </Container>
       </section>
@@ -198,7 +174,7 @@ export function HomePage() {
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ['hand', 'One of a kind', 'Every piece is shaped by hand, so no two are exactly alike.'],
-              ['leaf', 'Natural material', 'Made from clay and fire, without plastic or synthetic coatings.'],
+              ['leaf', 'Natural material', 'Ask the maker about the finish and how to care for your piece.'],
               ['flame', 'Made to be used', 'Traditional forms for cooking, storing water and serving at the table.'],
               ['heart', 'Supports the maker', 'You deal with the potter directly, so your purchase reaches the person who made it.'],
             ].map(([icon, title, text], i) => (

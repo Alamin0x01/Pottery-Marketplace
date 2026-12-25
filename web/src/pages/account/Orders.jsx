@@ -5,7 +5,8 @@ import { OrderStatusBadge } from '../../components/ui/Badge.jsx';
 import { EmptyState, ErrorState, PageSpinner, Skeleton } from '../../components/ui/States.jsx';
 import { OrderView } from '../../components/shop/OrderView.jsx';
 import { ProductImage } from '../../components/shop/ProductImage.jsx';
-import { useAsync } from '../../hooks/useAsync.js';
+import { useTrackedOrder } from '../../hooks/useTrackedOrder.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { storeApi } from '../../services/storeApi.js';
 import { formatBdt, formatDate } from '../../utils/format.js';
 
@@ -39,6 +40,7 @@ export function OrdersPage() {
   }
   return (
     <div>
+      <div className="mb-4 flex justify-end"><Button variant="secondary" onClick={() => load(null)}>Refresh orders</Button></div>
       <ul className="space-y-4">
         {state.items.map((o) => (
           <li key={o.id}>
@@ -70,7 +72,8 @@ export function OrdersPage() {
 
 export function OrderDetailPage() {
   const { id } = useParams();
-  const { data: order, error, loading, reload } = useAsync((signal) => storeApi.order(id, undefined, signal), [id]);
+  const { user } = useAuth();
+  const { data: order, error, loading, reload } = useTrackedOrder(id, undefined, user?.uid);
   if (loading && !order) return <PageSpinner label="Loading your order…" />;
   if (error && !order) {
     return error.status === 404 || error.status === 400 ? (
@@ -82,7 +85,7 @@ export function OrderDetailPage() {
   return (
     <div>
       <Link to="/account/orders" className="mb-5 inline-block text-sm text-clay-soft hover:text-terracotta-700">← All orders</Link>
-      <OrderView order={order} />
+      <OrderView order={order} reload={reload} error={error} />
     </div>
   );
 }

@@ -14,6 +14,8 @@ export const adminApi = {
   meta: (signal) => get('/admin/meta', undefined, signal),
   dashboard: (signal) => get('/admin/dashboard', undefined, signal),
   activity: ({ limit = 10 } = {}, signal) => get('/admin/activity', { limit }, signal),
+  order: (id, signal) => get('/admin/orders/' + encodeURIComponent(id), undefined, signal),
+  changeOrderStatus: (id, body) => send('patch', '/admin/orders/' + encodeURIComponent(id) + '/status', body),
   orders: (params = {}, signal) => get('/admin/orders', clean(params), signal),
   products: (params = {}, signal) => get('/admin/products', clean(params), signal),
   search: (q, signal) => get('/admin/search', { q }, signal),
@@ -21,6 +23,7 @@ export const adminApi = {
   admins: ({ limit = 50 } = {}, signal) => get('/admin/admins', { limit }, signal),
 
   potters: {
+    publish: (id, photoId, body) => send('post', '/admin/potters/' + id + '/photos/' + photoId + '/publish', body),
     generate: (id, photoId) => api.post('/admin/potters/' + id + '/photos/' + photoId + '/generate', {}, { timeout: 30000 }).then((r) => r.data),
     saveDraft: (id, photoId, body) => send('put', '/admin/potters/' + id + '/photos/' + photoId + '/draft', body),
     photos: (id, params) => get('/admin/potters/' + id + '/photos', clean(params)),

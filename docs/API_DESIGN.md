@@ -179,7 +179,7 @@ stateDiagram-v2
 * `pending → seller_notified` is the only **system/device-driven** transition and applies **only while the order is still `pending`**; if an admin already moved it to `contacted` or later, delivery never regresses it.
 * `seller_notified` = notification **delivered** to the device. Acknowledged is tracked on the notification, not as an order status. Neither implies acceptance — acceptance is only ever the admin-recorded `contacted → price_negotiation → confirmed` path.
 * Customers cannot cancel via the API in v1 (they phone/ask support; an admin sets `cancelled`). A self-service cancel is a possible later addition.
-* Each transition → one transaction: order update + `order_history` (+ restoring reserved stock when cancelling). *(Phase 5 design change: stock is reserved at order creation, not at confirmation, so two buyers can never be promised the same last piece. `OrdersRepository.cancel` already implements the restore; the admin status endpoint arrives in Phase 7.)*
+* Each transition → one transaction: order update + `order_history` (+ restoring reserved stock when cancelling). *(Phase 5 design change: stock is reserved at order creation, not at confirmation, so two buyers can never be promised the same last piece. `OrdersRepository.cancel` already implements the restore; the admin status endpoint is documented in the implemented order management section below.)*
 
 ## 8. Security matrix
 
@@ -312,3 +312,15 @@ Rate limits: per IP 15 / 10 min and per buyer phone 10 / 10 min on order creatio
 ## 12. Testing the API (per phase)
 Phase 3 coverage: see [ADMIN_AUTH.md §4](ADMIN_AUTH.md#4-what-is-tested).
 Unit tests for services (state machine, idempotency, credential hashing); integration tests against Firebase emulators for isolation (device A cannot read/ack/upload as B; customer A cannot read B's order; non-admin gets 403; disabled device gets 403; illegal transitions → 409; duplicate upload/order → single record).
+
+## Implemented order management
+
+Use the authenticated admin endpoints below for the current storefront. The older proposed order endpoints in section 6 describe the original design.
+
+- GET /api/admin/orders supports pagination and status filtering.
+- GET /api/admin/orders/:id returns the order, newest-first admin history and allowed next actions. Tracking secrets and idempotency keys are excluded.
+- PATCH /api/admin/orders/:id/status accepts expectedStatus and status. Non-demo admins and superadmins can make only the section 7 transitions. A stale update returns 409. Confirmation requires negotiatedPrice in whole taka per piece. Shipping requires courierName and trackingNumber. Cancellation requires an internal note of 3–200 characters.
+- Changes write order history and an audit record atomically. Stock is reserved at checkout and restored once when cancelled before shipment. There is no second reservation at confirmation.
+- Customer tracking uses the existing protected GET /api/orders/:id. Visible guest tracking and signed-in order details refresh every 30 seconds until cancelled or delivered, and on returning to the tab. The order list has a manual refresh. Customers see the agreed price, courier, tracking number and status history. Internal notes are excluded.
+
+Run tests/emulator/orderStatus.test.js with the local Firebase emulators. It checks authorization, invalid transitions, guest visibility, delivery, duplicate cancellation and stock restoration.

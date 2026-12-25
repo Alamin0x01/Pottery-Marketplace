@@ -14,6 +14,7 @@ export const isStaticImagePath = (path) => typeof path === 'string' && STATIC_IM
 export function createPublicImageUrl({ bucket, emulatorHost } = {}) {
   const base = emulatorHost ? `http://${emulatorHost}` : 'https://firebasestorage.googleapis.com';
   return (path) => {
+    if (typeof path === 'string' && /^\/products\/[A-Za-z0-9]{20}\/photo$/.test(path)) return path;
     if (isStaticImagePath(path)) return path;
     return bucket && typeof path === 'string' && path.startsWith('public/products/') && !path.includes('..')
       ? `${base}/v0/b/${bucket}/o/${encodeURIComponent(path)}?alt=media`

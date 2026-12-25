@@ -38,7 +38,7 @@ export function Sidebar({ open, onClose }) {
           {NAV_ITEMS.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={linkClass} onClick={onClose}>
               <Icon name={item.icon} className="h-5 w-5 shrink-0" />
-              {item.label}
+              {item.label} {item.phase && <span className="ml-auto text-xs opacity-75">Planned</span>}
             </NavLink>
           ))}
         </nav>

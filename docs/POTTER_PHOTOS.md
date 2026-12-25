@@ -35,3 +35,11 @@ Use only a free-tier project without billing. The allowed GEMINI_MODEL defaults 
 POST /api/admin/potters/:id/photos/:photoId/generate uses the approved JPEG, general instructions and a fixed schema. A transaction caps calls at 3 per photo and 20 per UTC day across this database. Each attempt counts even if the upstream service fails. An existing draft is returned without another call. PUT on the sibling /draft path saves validated manual edits with optimistic version checks. Both routes require a non-demo admin.
 
 The submission stores listing, draftVersion and draftSource. These drafts stay private and do not create a public product, set pricing or change stock.
+
+## Publish a reviewed listing
+
+Open Potters → Photo review, check the saved draft and choose Set price & publish. Enter a whole-taka price (1–10,000,000) and an initial stock (1–10,000). Publish product makes the listing available to customers. The Products tab shows current stock after orders.
+
+POST /api/admin/potters/:id/photos/:photoId/publish expects price, stock and the current draft version. A non-demo admin must approve the photo first. A Firestore transaction checks the seller, approval, draft version and duplicate publication, creates the catalogue product, links the submission and records an audit event. Published drafts are locked.
+
+GET /api/products/:id/photo serves a JPEG only for an approved product with an active seller and matching approved submission. The original photo remains in Firestore. No Cloud Storage setup or new environment variables are needed.

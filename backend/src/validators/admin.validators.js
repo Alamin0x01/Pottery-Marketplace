@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ORDER_STATUS, PRODUCT_STATUS, POTTER_STATUS } from '../db/enums.js';
-import { potterId, deviceId, district as districtSchema } from '../db/schemas/common.js';
+import { orderId, money, text, potterId, deviceId, district as districtSchema } from '../db/schemas/common.js';
 import { potterAdminCreateSchema, potterAdminUpdateSchema, potterStatusSchema } from '../db/schemas/potters.js';
 import { deviceRegisterSchema, deviceStatusSchema, statusReasonSchema } from '../db/schemas/devices.js';
 
@@ -9,6 +9,15 @@ const limit = (max, fallback) => z.coerce.number().int().min(1).max(max).default
 const cursor = z.string().min(1).max(300);
 
 export const listQuery = z.strictObject({ limit: limit(100, 20), cursor: cursor.optional() });
+
+export const adminOrderParams = z.strictObject({ id: orderId });
+const expectedStatus = z.enum(ORDER_STATUS);
+export const orderStatusBody = z.discriminatedUnion('status', [
+  z.strictObject({ expectedStatus, status: z.enum(['contacted', 'price_negotiation', 'processing', 'delivered']) }),
+  z.strictObject({ expectedStatus, status: z.literal('confirmed'), negotiatedPrice: money }),
+  z.strictObject({ expectedStatus, status: z.literal('shipped'), courierName: text(2, 80), trackingNumber: text(2, 100) }),
+  z.strictObject({ expectedStatus, status: z.literal('cancelled'), note: text(3, 200) }),
+]);
 
 export const ordersQuery = listQuery.extend({
   status: z.enum(ORDER_STATUS).optional(),

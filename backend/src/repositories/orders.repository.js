@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { COLLECTIONS } from '../db/collections.js';
 import { serialize, serverTimestamp } from '../db/timestamps.js';
-import { TERMINAL_ORDER_STATUS } from '../db/enums.js';
+import { ADMIN_ORDER_TRANSITIONS, TERMINAL_ORDER_STATUS } from '../db/enums.js';
 import { orderCreateSchema } from '../db/schemas/orders.js';
 import { actor as actorSchema, docId } from '../db/schemas/common.js';
 import { generateOrderId, ID_PATTERNS } from '../utils/ids.js';
@@ -14,7 +14,7 @@ const LIST_FILTERS = ['potterId', 'status', 'customerId', 'needsAdminAttention']
 export const DUPLICATE_WINDOW_MS = 10 * 60_000;
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 
-export function createOrdersRepository(db) {
+export function createOrdersRepository(db, auditLogs) {
   const col = db.collection(COLLECTIONS.orders);
   const historyCol = db.collection(COLLECTIONS.orderHistory);
   const productsCol = db.collection(COLLECTIONS.products);
@@ -134,36 +134,52 @@ export function createOrdersRepository(db) {
     return (await place(input, { duplicateWindowMs: 0 })).order;
   }
 
-  /**
-   * Cancels an open order and returns its reserved units to the product's stock, with a history row, atomically.
-   * (Wired to the admin order-management UI in Phase 7.)
-   */
-  async function cancel(orderId, { actor, note = null } = {}) {
+  async function changeStatus(orderId, change, actor) {
     const by = parseOrThrow(actorSchema, actor);
     if (!ID_PATTERNS.order.test(orderId)) throw ApiError.notFound('Order not found');
+    const { status, expectedStatus, note = null } = change;
+    const ref = col.doc(orderId);
     await db.runTransaction(async (tx) => {
-      const ref = col.doc(orderId);
       const snap = await tx.get(ref);
       if (!snap.exists) throw ApiError.notFound('Order not found');
       const order = snap.data();
-      if (TERMINAL_ORDER_STATUS.includes(order.status)) throw ApiError.conflict(`A ${order.status} order cannot be cancelled`);
-      const productRef = productsCol.doc(order.productId);
-      const productSnap = await tx.get(productRef);
-
-      tx.update(ref, { status: 'cancelled', updatedAt: serverTimestamp() });
-      if (productSnap.exists) tx.update(productRef, { stock: productSnap.data().stock + order.quantity, updatedAt: serverTimestamp() });
+      if (expectedStatus && order.status !== expectedStatus) {
+        throw ApiError.conflict('Another update was saved. Refresh the order before continuing.');
+      }
+      if (!ADMIN_ORDER_TRANSITIONS[order.status]?.includes(status)) {
+        throw ApiError.conflict('This status change is not allowed.');
+      }
+      const patch = { status, updatedAt: serverTimestamp() };
+      if (status === 'confirmed') patch.negotiatedPrice = change.negotiatedPrice;
+      if (status === 'shipped') {
+        patch.courierName = change.courierName;
+        patch.trackingNumber = change.trackingNumber;
+      }
+      if (status === 'cancelled') {
+        const product = await tx.get(productsCol.doc(order.productId));
+        if (product.exists) tx.update(product.ref, { stock: product.get('stock') + order.quantity, updatedAt: serverTimestamp() });
+      }
+      if (['contacted', 'confirmed', 'cancelled', 'delivered'].includes(status)) {
+        patch.needsAdminAttention = false;
+        patch.attentionReason = null;
+      }
+      const previousPrice = order.negotiatedPrice ?? null;
+      const negotiatedPrice = patch.negotiatedPrice ?? previousPrice;
+      tx.update(ref, patch);
       tx.create(historyCol.doc(), {
-        orderId,
-        previousStatus: order.status,
-        newStatus: 'cancelled',
-        previousPrice: order.negotiatedPrice,
-        negotiatedPrice: order.negotiatedPrice,
-        note,
-        updatedBy: by,
-        timestamp: serverTimestamp(),
+        orderId, previousStatus: order.status, newStatus: status, previousPrice, negotiatedPrice,
+        note, updatedBy: by, timestamp: serverTimestamp(),
+      });
+      auditLogs.write(tx, {
+        actor: by, action: 'order.' + status, target: { collection: COLLECTIONS.orders, id: orderId },
+        before: { status: order.status, negotiatedPrice: previousPrice }, after: { status, negotiatedPrice },
       });
     });
     return get(orderId);
+  }
+
+  function cancel(orderId, { actor, note = null } = {}) {
+    return changeStatus(orderId, { status: 'cancelled', note }, actor);
   }
 
   /** Exactly the filter combinations declared in db/queryShapes.js are supported. */
@@ -187,5 +203,5 @@ export function createOrdersRepository(db) {
     });
   }
 
-  return { get, place, createWithHistory, cancel, list, listForCustomer, listHistory };
+  return { get, place, createWithHistory, changeStatus, cancel, list, listForCustomer, listHistory };
 }

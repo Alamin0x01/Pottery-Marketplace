@@ -7,6 +7,9 @@ const STATIC_IMAGE = /^\/images\/products\/[\w-][\w.-]*\.(?:jpe?g|png|webp|avif)
 export function productImageSrc(product) {
   const images = product?.images ?? [];
   const best = images.find((i) => i.kind === 'thumb') ?? images.find((i) => i.kind === 'web');
+  if (best && /^\/products\/[A-Za-z0-9]{20}\/photo$/.test(best.path)) {
+    return import.meta.env.VITE_API_URL.replace(/\/$/, '') + best.path;
+  }
   return best && STATIC_IMAGE.test(best.path) ? best.path : null;
 }
 

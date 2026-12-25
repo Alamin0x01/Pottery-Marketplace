@@ -1,3 +1,6 @@
+import rateLimit from 'express-rate-limit';
+import { createChat, chatBody } from '../services/chat.service.js';
+import { createChatWriter } from '../services/chatWriter.js';
 import { Router } from 'express';
 import { authenticateUser, optionalUser } from '../middleware/authUser.js';
 import { validate } from '../middleware/validate.js';
@@ -24,8 +27,19 @@ export function createMarketplaceRouters({ auth, repos, logger, env, config = {}
   const c = createMarketplaceController({ catalog, orders, repos });
 
   const publicRouter = Router();
+  const chat = createChat({ catalog, describe: createChatWriter(env, repos.chatQuota) });
+  publicRouter.post('/chat', rateLimit({
+    windowMs: 60000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false,
+    message: { error: { code: 'RATE_LIMITED', message: 'Please wait a minute before asking again.' } },
+  }), validate({ query: noQuery, body: chatBody }), async (req, res) => {
+    res.set('Cache-Control', 'no-store').json(await chat(req.valid.body));
+  });
   publicRouter.get('/products', validate({ query: productsQuery }), c.listProducts);
   publicRouter.get('/products/:id', validate({ params: productParams, query: noQuery }), c.getProduct);
+  publicRouter.get('/products/:id/photo', validate({ params: productParams, query: noQuery }), async (req, res) => {
+    const bytes = await repos.products.publishedPhoto(req.valid.params.id);
+    res.set('Cross-Origin-Resource-Policy', 'cross-origin').set('Cache-Control', 'private, no-cache').type('jpeg').send(bytes);
+  });
   publicRouter.get('/categories', validate({ query: noQuery }), c.categories);
   publicRouter.get('/potters/featured', validate({ query: noQuery }), c.featuredPotters);
   publicRouter.get('/districts', validate({ query: noQuery }), (_req, res) => res.json({ items: BD_DISTRICTS }));

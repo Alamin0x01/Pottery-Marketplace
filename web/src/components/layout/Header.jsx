@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 
 const NAV = [
+  { to: '/potter', label: 'কারিগর অ্যাপ' },
   { to: '/shop', label: 'Shop' },
   { to: '/#craft', label: 'Our craft', hash: true },
   { to: '/#how-it-works', label: 'How ordering works', hash: true },
@@ -87,24 +88,24 @@ export function Header() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link to="/" aria-label="Mati — home" className="rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500"><Brand /></Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {NAV.map((item) => item.hash ? <Link key={item.to} to={item.to} className="rounded-full px-3 py-1.5 text-sm font-medium text-clay-brown transition hover:bg-beige/70">{item.label}</Link> : <NavLink key={item.to} to={item.to} className={linkClass}>{item.label}</NavLink>)}
         </nav>
 
         <div className="flex items-center gap-1">
-          <Link to="/shop" aria-label="Search products" className="rounded-full p-2 transition hover:bg-beige/70 md:hidden"><Icon name="search" /></Link>
+          <Link to="/shop" aria-label="Search products" className="rounded-full p-2 transition hover:bg-beige/70 lg:hidden"><Icon name="search" /></Link>
           <Link to="/cart" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`} className="relative rounded-full p-2 transition hover:bg-beige/70">
             <Icon name="bag" className="h-6 w-6" />
             {count > 0 && <span key={count} className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 animate-fade-in place-items-center rounded-full bg-terracotta-600 px-1 text-[11px] font-semibold text-white">{count}</span>}
           </Link>
           <UserMenu />
-          <button type="button" onClick={() => setOpen((o) => !o)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} className="rounded-full p-2 transition hover:bg-beige/70 md:hidden">
+          <button type="button" onClick={() => setOpen((o) => !o)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} className="rounded-full p-2 transition hover:bg-beige/70 lg:hidden">
             <Icon name={open ? 'close' : 'menu'} />
           </button>
         </div>
       </div>
       {open && (
-        <nav aria-label="Mobile" className="animate-fade-in border-t border-sand/60 bg-cream px-4 py-3 md:hidden">
+        <nav aria-label="Mobile" className="animate-fade-in border-t border-sand/60 bg-cream px-4 py-3 lg:hidden">
           {NAV.map((item) => <Link key={item.to} to={item.to} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-beige/60">{item.label}</Link>)}
         </nav>
       )}

@@ -1,9 +1,11 @@
+import { ProductsPage } from '../pages/Products.jsx';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../context/AuthContext.jsx';
 import { getFirebaseAuth } from '../lib/firebase.js';
 import { AdminLayout } from '../layouts/AdminLayout.jsx';
 import { RequireAuth, RequireRole } from '../features/auth/guards.jsx';
 import { LoginPage } from '../pages/Login.jsx';
+import { OrdersPage, OrderDetailPage } from '../pages/Orders.jsx';
 import { OverviewPage } from '../pages/Overview.jsx';
 import { SettingsPage } from '../pages/Settings.jsx';
 import { PottersListPage } from '../pages/potters/PottersList.jsx';
@@ -45,6 +47,9 @@ export function App() {
           <Route element={<RequireAuth />}>
             <Route element={<AdminLayout />}>
               <Route index element={<OverviewPage />} />
+              <Route path="/orders" element={<OrdersPage />} />
+              <Route path="/orders/:id" element={<OrderDetailPage />} />
+              <Route path="/products" element={<ProductsPage />} />
               <Route path="/potters" element={<PottersListPage />} />
               <Route path="/potters/new" element={<PotterNewPage />} />
               <Route path="/potters/:id" element={<PotterProfilePage />} />

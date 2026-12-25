@@ -56,7 +56,7 @@ function ProductsTab({ potterId }) {
   return (
     <Card title="Products" subtitle="Listings created from this potter’s photos">
       {list.loading && !list.data ? <TableSkeleton /> : list.error && !list.data ? <ErrorState error={list.error} onRetry={list.reload} compact /> : list.data.items.length === 0 ? (
-        <EmptyState icon="products" title="No products yet" description="Products appear here after the potter’s device sends a photo." />
+        <EmptyState icon="products" title="No products yet" description="Publish a reviewed photo to create a listing." />
       ) : (
         <>
           <DataTable columns={columns} rows={list.data.items} caption="Products" />
@@ -70,7 +70,7 @@ function ProductsTab({ potterId }) {
 function OrdersTab({ potterId }) {
   const list = usePagedList((params) => adminApi.orders(params), { potterId, limit: 10 });
   const columns = [
-    { key: 'id', header: 'Order', render: (o) => <span className="font-mono text-xs">{o.id}</span> },
+    { key: 'id', header: 'Order', render: (o) => <Link className="font-mono text-xs underline" to={'/orders/' + o.id}>{o.id}</Link> },
     { key: 'product', header: 'Product', render: (o) => <span className="block max-w-48 truncate">{o.productName ?? '—'}</span> },
     { key: 'buyer', header: 'Buyer', hideBelow: 'md', render: (o) => o.buyerName },
     { key: 'total', header: 'Total', hideBelow: 'sm', className: 'text-right', render: (o) => formatBdt((o.negotiatedPrice ?? o.listedPrice) * o.quantity) },
@@ -95,7 +95,7 @@ export function PotterProfilePage() {
   const { id } = useParams();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
-  const tab = ['devices', 'photos', 'products', 'orders'].includes(params.get('tab')) ? params.get('tab') : 'devices';
+  const tab = ['devices', 'photos', 'products', 'orders'].includes(params.get('tab')) ? params.get('tab') : 'photos';
   const state = useAsync((signal) => adminApi.potters.get(id, signal), [id]);
   const [dialog, setDialog] = useState(null);
   const [notice, setNotice] = useState(location.state?.notice ?? null);
@@ -119,8 +119,8 @@ export function PotterProfilePage() {
   const { potter, devices, counts } = state.data;
   const active = potter.status === 'active';
   const tabs = [
-    { id: 'devices', label: 'Devices', count: counts.devices },
     { id: 'photos', label: 'Photo review' },
+    { id: 'devices', label: 'Devices', count: counts.devices },
     { id: 'products', label: 'Products', count: counts.products },
     { id: 'orders', label: 'Orders', count: counts.orders },
   ];

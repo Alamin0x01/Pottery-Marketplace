@@ -1,3 +1,4 @@
+import { listingSchema } from '../services/gemini.service.js';
 import { z } from 'zod';
 import { COLLECTIONS } from '../db/collections.js';
 import { serialize, serverTimestamp } from '../db/timestamps.js';
@@ -224,5 +225,47 @@ export function createProductsRepository(db, { auditLogs }) {
     return runShape(db, shape, { filters, range, limit, cursor });
   }
 
-  return { newId, get, getOrThrow, getMany, buildDraft, update, transition, suspendAllForPotter, restoreAllForPotter, refreshPotterSnapshot, list };
+  async function publishSubmission({ id, photoId }, { price, stock, version }, uid) {
+    const product = col.doc();
+    return db.runTransaction(async (tx) => {
+      const seller = await tx.get(pottersCol.doc(id));
+      if (seller.get('status') !== 'active') throw ApiError.conflict('Active potter required.');
+      const row = await tx.get(seller.ref.collection('submissions').doc(photoId));
+      if (!row.exists || row.get('potterId') !== id) throw ApiError.notFound('Photo not found.');
+      if (row.get('status') !== 'approved' || !row.get('listing') || !row.get('photo')) {
+        throw ApiError.conflict('Approve the photo and save a draft first.');
+      }
+      if (row.get('productId')) throw ApiError.conflict('Already published. Refresh to see the product.');
+      if (row.get('draftVersion') !== version) throw ApiError.conflict('Draft changed. Refresh and review again.');
+      const listing = parseOrThrow(listingSchema, row.get('listing'));
+      const data = parseOrThrow(productUpdateSchema, { ...listing, price, stock });
+      const images = [{ kind: 'web', path: '/products/' + product.id + '/photo', w: null, h: null }];
+      const base = buildDraft({ potterId: id, potter: seller.data(), deviceId: null, images });
+      tx.create(product, {
+        ...base, ...data, submissionId: photoId, searchTokens: buildSearchTokens(data),
+        aiStatus: 'done', aiAttempts: row.get('aiAttempts') ?? 0, aiNextAttemptAt: null,
+        status: 'approved', approvedAt: serverTimestamp(), approvedBy: uid,
+      });
+      tx.update(row.ref, { productId: product.id, publishedAt: serverTimestamp() });
+      auditLogs.write(tx, {
+        actor: { type: 'admin', id: uid }, action: 'product.publish',
+        target: { collection: COLLECTIONS.products, id: product.id },
+        before: { photoId, version }, after: { status: 'approved', price, stock },
+      });
+      return { productId: product.id };
+    });
+  }
+
+  async function publishedPhoto(id) {
+    const product = await get(id);
+    if (product?.status !== 'approved' || !product.submissionId) throw ApiError.notFound();
+    const seller = pottersCol.doc(product.potterId);
+    const [potter, row] = await db.getAll(seller, seller.collection('submissions').doc(product.submissionId));
+    if (potter.get('status') !== 'active' || row.get('productId') !== id || row.get('status') !== 'approved') {
+      throw ApiError.notFound();
+    }
+    return Buffer.from(row.get('photo'), 'base64');
+  }
+
+  return { publishSubmission, publishedPhoto, newId, get, getOrThrow, getMany, buildDraft, update, transition, suspendAllForPotter, restoreAllForPotter, refreshPotterSnapshot, list };
 }

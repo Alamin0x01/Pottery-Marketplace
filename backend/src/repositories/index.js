@@ -1,3 +1,4 @@
+import { createChatQuota } from './chatQuota.repository.js';
 import { createDraftsRepository } from './drafts.repository.js';
 import { createCountersRepository } from './counters.repository.js';
 import { createSubmissionsRepository } from './submissions.repository.js';
@@ -19,12 +20,13 @@ export function createRepositories(db) {
   const potters = createPottersRepository(db, { counters, auditLogs, products });
   const devices = createDevicesRepository(db, { counters, auditLogs });
   const uploads = createUploadsRepository(db, { products });
-  const orders = createOrdersRepository(db);
+  const orders = createOrdersRepository(db, auditLogs);
   const notifications = createNotificationsRepository(db);
   const customers = createCustomersRepository(db);
   const admins = createAdminsRepository(db);
   const stats = createStatsRepository(db);
   return { counters, auditLogs, products, potters, devices, uploads, orders, notifications, customers, admins, stats,
+    chatQuota: createChatQuota(db),
     drafts: createDraftsRepository(db, auditLogs),
     submissions: createSubmissionsRepository(db, auditLogs) };
 }

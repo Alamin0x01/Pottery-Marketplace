@@ -31,6 +31,7 @@ export function createSubmissionsRepository(db, auditLogs) {
         id: row.id, photo: row.get('photo'), status: row.get('status'),
         createdAt: row.get('createdAt').toDate().toISOString(),
         listing: row.get('listing') ?? null, draftVersion: row.get('draftVersion') ?? 0,
+        productId: row.get('productId') ?? null,
         draftSource: row.get('draftSource') ?? null,
         reviewedAt: row.get('reviewedAt')?.toDate().toISOString() ?? null,
       }));

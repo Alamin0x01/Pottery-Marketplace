@@ -18,7 +18,7 @@ export function ProductImage({ src, alt, className = '', eager = false }) {
   if (!src || failed) return <ImagePlaceholder className={className} />;
   return (
     <img
-      src={src}
+      src={/^\/products\/[A-Za-z0-9]{20}\/photo$/.test(src) ? import.meta.env.VITE_API_URL.replace(/\/$/, '') + src : src}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"

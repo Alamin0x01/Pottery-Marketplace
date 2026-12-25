@@ -21,7 +21,7 @@ export function createSearchService({ repos }) {
     } else if (ID_PATTERNS.order.test(q)) {
       const o = await repos.orders.get(q);
       if (o) {
-        found.push({ type: 'order', id: o.id, title: o.productName ?? o.id, subtitle: `${o.buyerName} · qty ${o.quantity}`, status: o.status, path: `/orders?id=${o.id}` });
+        found.push({ type: 'order', id: o.id, title: o.productName ?? o.id, subtitle: `${o.buyerName} · qty ${o.quantity}`, status: o.status, path: `/orders/${o.id}` });
       }
     } else {
       return { results: [], hint: HINT };

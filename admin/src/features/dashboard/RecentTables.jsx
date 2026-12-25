@@ -21,7 +21,7 @@ function TableSkeleton({ rows = 4 }) {
 export function RecentOrders({ state }) {
   const { data, error, loading, reload } = state;
   const columns = [
-    { key: 'id', header: 'Order', render: (o) => <span className="font-mono text-xs text-charcoal">{o.id}</span> },
+    { key: 'id', header: 'Order', render: (o) => <Link to={"/orders/" + o.id} className="font-mono text-xs text-terracotta-700 hover:underline">{o.id}</Link> },
     {
       key: 'product',
       header: 'Product',

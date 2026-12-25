@@ -1,3 +1,5 @@
+import { ADMIN_ORDER_TRANSITIONS } from '../db/enums.js';
+import { ApiError } from '../utils/ApiError.js';
 import { toAdminOrder, toAdminProduct } from '../utils/serializers.js';
 
 /** Thin HTTP layer for /api/admin: reads validated input from `req.valid`, delegates, shapes the response. */
@@ -52,13 +54,27 @@ export function createAdminController({ repos, services }) {
       });
     },
 
+    async order(req, res) {
+      const order = await repos.orders.get(req.valid.params.id);
+      if (!order) throw ApiError.notFound('Order not found');
+      const history = await repos.orders.listHistory(order.id);
+      res.set('Cache-Control', 'private, no-store').json({
+        order: toAdminOrder(order), history: history.items.reverse(), actions: ADMIN_ORDER_TRANSITIONS[order.status] ?? [],
+      });
+    },
+
+    async changeOrderStatus(req, res) {
+      const order = await repos.orders.changeStatus(req.valid.params.id, req.valid.body, { type: 'admin', id: req.user.uid });
+      res.set('Cache-Control', 'private, no-store').json({ order: toAdminOrder(order) });
+    },
+
     async orders(req, res) {
       const { needsAttention, ...rest } = req.valid.query;
       const page = await repos.orders.list({
         ...rest,
         ...(needsAttention !== undefined && { needsAdminAttention: needsAttention === 'true' }),
       });
-      res.json({ items: page.items.map(toAdminOrder), nextCursor: page.nextCursor });
+      res.set('Cache-Control', 'private, no-store').json({ items: page.items.map(toAdminOrder), nextCursor: page.nextCursor });
     },
 
     async products(req, res) {

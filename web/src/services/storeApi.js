@@ -7,6 +7,7 @@ const get = (path, params, signal, headers) => api.get(path, { params, signal, h
 const clean = (params = {}) => Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''));
 
 export const storeApi = {
+  ask: (body, signal) => api.post('/chat', body, { signal, timeout: 20000 }).then((r) => r.data),
   potterPhotos: (signal) => get('/potter/photos', undefined, signal),
   sendPhoto: (body) => api.post('/potter/photos', body, { timeout: 45000 }).then((r) => r.data),
   products: (params, signal) => get('/products', clean(params), signal),

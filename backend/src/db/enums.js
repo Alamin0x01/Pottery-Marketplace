@@ -34,3 +34,16 @@ export const PRODUCT_TRANSITIONS = Object.freeze({
   suspended: ['removed'],
   removed: [],
 });
+
+// Device notification is never an admin action. Stock is reserved at checkout.
+export const ADMIN_ORDER_TRANSITIONS = Object.freeze({
+  pending: ['contacted', 'cancelled'],
+  seller_notified: ['contacted', 'cancelled'],
+  contacted: ['confirmed', 'price_negotiation', 'cancelled'],
+  price_negotiation: ['confirmed', 'cancelled'],
+  confirmed: ['processing', 'cancelled'],
+  processing: ['shipped', 'cancelled'],
+  shipped: ['delivered'],
+  delivered: [],
+  cancelled: [],
+});

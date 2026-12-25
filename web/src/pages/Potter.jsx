@@ -128,6 +128,7 @@ function Studio() {
   return <>
     <h1 className="text-2xl font-semibold">{draft ? 'ছবিটি ঠিক আছে?' : camera ? 'পণ্যটি ফ্রেমে রাখুন' : 'স্বাগতম, ' + data.name}</h1>
     {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error}</p>}
+    {!camera && !draft && !sent && <p className="text-clay-soft">আলোতে পুরো পণ্যটি ফ্রেমে রাখুন। ছবিতে যেন কারও মুখ না থাকে।</p>}
     {sent && <p role="status" className="rounded-xl bg-green-100 p-4 text-green-900">✓ ছবি সেভ হয়েছে। এখন পর্যালোচনার অপেক্ষায়।</p>}
     {camera ? <Camera onPhoto={preview} onClose={() => setCamera(false)} onError={(message) => {
       setCamera(false); setError(message);
@@ -150,11 +151,14 @@ function Studio() {
       </button>
       {error && <button disabled={busy} className={secondary} onClick={() => nativeCamera.current.click()}>ফোনের ক্যামেরা খুলুন</button>}
       <button disabled={busy} className={secondary} onClick={() => gallery.current.click()}>{busy ? 'ছবি তৈরি হচ্ছে…' : 'গ্যালারি থেকে ছবি নিন'}</button>
-      <h2 className="pt-5 text-lg font-semibold">আমার সাম্প্রতিক ছবি</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-5">
+        <h2 className="text-lg font-semibold">আমার সাম্প্রতিক ছবি</h2>
+        <button type="button" disabled={busy} className="rounded-xl border border-line px-3 py-2 text-sm" onClick={() => { setError(''); setData(null); setRetry(n => n + 1); }}>আবার দেখুন</button>
+      </div>
       {!data.items.length && <p>এখনও কোনো ছবি পাঠাননি।</p>}
       <div className="grid grid-cols-2 gap-3">{data.items.map((item) => <figure key={item.id}>
         <img className="aspect-square w-full rounded-2xl object-cover" src={photoUrl(item)} alt="পাঠানো পণ্যের ছবি" />
-        <figcaption className="mt-2 text-sm">{{ pending: 'পর্যালোচনার অপেক্ষায়', approved: 'অনুমোদিত', rejected: 'অনুমোদন হয়নি' }[item.status] ?? 'পাঠানো হয়েছে'}</figcaption>
+        <figcaption className={"mt-2 rounded-lg px-2 py-1 text-center text-sm " + (item.status === "approved" ? "bg-green-100 text-green-900" : item.status === "rejected" ? "bg-red-100 text-red-900" : "bg-amber-100 text-amber-900")}>{{ pending: 'পর্যালোচনার অপেক্ষায়', approved: 'অনুমোদিত', rejected: 'অনুমোদন হয়নি' }[item.status] ?? 'পাঠানো হয়েছে'}</figcaption>
       </figure>)}</div>
     </>}
   </>;
