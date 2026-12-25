@@ -1,3 +1,4 @@
+import { PhotosTab } from './PhotosTab.jsx';
 import { useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { Card } from '../../components/ui/Card.jsx';
@@ -94,7 +95,7 @@ export function PotterProfilePage() {
   const { id } = useParams();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
-  const tab = ['devices', 'products', 'orders'].includes(params.get('tab')) ? params.get('tab') : 'devices';
+  const tab = ['devices', 'photos', 'products', 'orders'].includes(params.get('tab')) ? params.get('tab') : 'devices';
   const state = useAsync((signal) => adminApi.potters.get(id, signal), [id]);
   const [dialog, setDialog] = useState(null);
   const [notice, setNotice] = useState(location.state?.notice ?? null);
@@ -119,6 +120,7 @@ export function PotterProfilePage() {
   const active = potter.status === 'active';
   const tabs = [
     { id: 'devices', label: 'Devices', count: counts.devices },
+    { id: 'photos', label: 'Photo review' },
     { id: 'products', label: 'Products', count: counts.products },
     { id: 'orders', label: 'Orders', count: counts.orders },
   ];
@@ -175,6 +177,7 @@ export function PotterProfilePage() {
         <Tabs tabs={tabs} active={tab} onChange={(t) => setParams({ tab: t }, { replace: true })} label="Potter sections" />
         <TabPanel id={tab}>
           {tab === 'devices' && <DevicesTab potter={potter} devices={devices} onAssign={() => setDialog('assign')} />}
+          {tab === 'photos' && <PhotosTab key={potter.id} potter={potter} />}
           {tab === 'products' && <ProductsTab potterId={potter.id} />}
           {tab === 'orders' && <OrdersTab potterId={potter.id} />}
         </TabPanel>

@@ -21,6 +21,10 @@ export const adminApi = {
   admins: ({ limit = 50 } = {}, signal) => get('/admin/admins', { limit }, signal),
 
   potters: {
+    generate: (id, photoId) => api.post('/admin/potters/' + id + '/photos/' + photoId + '/generate', {}, { timeout: 30000 }).then((r) => r.data),
+    saveDraft: (id, photoId, body) => send('put', '/admin/potters/' + id + '/photos/' + photoId + '/draft', body),
+    photos: (id, params) => get('/admin/potters/' + id + '/photos', clean(params)),
+    review: (id, photoId, status) => send('patch', '/admin/potters/' + id + '/photos/' + photoId, { status }),
     list: (params, signal) => get('/admin/potters', clean(params), signal),
     get: (id, signal) => get(`/admin/potters/${id}`, undefined, signal),
     create: (body) => send('post', '/admin/potters', body),

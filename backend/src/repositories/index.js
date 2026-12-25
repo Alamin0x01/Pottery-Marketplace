@@ -1,4 +1,6 @@
+import { createDraftsRepository } from './drafts.repository.js';
 import { createCountersRepository } from './counters.repository.js';
+import { createSubmissionsRepository } from './submissions.repository.js';
 import { createAuditLogsRepository } from './auditLogs.repository.js';
 import { createProductsRepository } from './products.repository.js';
 import { createPottersRepository } from './potters.repository.js';
@@ -22,5 +24,7 @@ export function createRepositories(db) {
   const customers = createCustomersRepository(db);
   const admins = createAdminsRepository(db);
   const stats = createStatsRepository(db);
-  return { counters, auditLogs, products, potters, devices, uploads, orders, notifications, customers, admins, stats };
+  return { counters, auditLogs, products, potters, devices, uploads, orders, notifications, customers, admins, stats,
+    drafts: createDraftsRepository(db, auditLogs),
+    submissions: createSubmissionsRepository(db, auditLogs) };
 }

@@ -23,6 +23,9 @@ const schema = z
     // A device counts as "online" if it contacted the server within this many seconds (3x the default poll).
     DEVICE_ONLINE_WINDOW_SEC: z.coerce.number().int().min(60).max(86_400).default(900),
 
+    GEMINI_API_KEY: optional(z.string().trim().min(1)),
+    GEMINI_MODEL: z.literal('gemini-3.1-flash-lite').default('gemini-3.1-flash-lite'),
+
     // Firebase (completeness and cross-checks are validated in config/firebase.js)
     FIREBASE_PROJECT_ID: optional(z.string().regex(/^[a-z][a-z0-9-]{3,28}[a-z0-9]$/, 'is not a valid Firebase project id')),
     FIREBASE_STORAGE_BUCKET: optional(z.string().regex(/^[a-z0-9][a-z0-9._-]{2,221}$/, 'is not a valid bucket name')),

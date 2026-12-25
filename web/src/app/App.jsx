@@ -15,6 +15,7 @@ import { LoginPage, RegisterPage } from '../pages/Auth.jsx';
 import { AccountLayout, ProfilePage } from '../pages/account/Profile.jsx';
 import { OrderDetailPage, OrdersPage } from '../pages/account/Orders.jsx';
 import { NotFound } from '../pages/NotFound.jsx';
+import { PotterPage } from '../pages/Potter.jsx';
 
 function ConfigError({ message }) {
   return (
@@ -40,6 +41,7 @@ export function App() {
       <AuthProvider>
         <CartProvider>
           <Routes>
+            <Route path="potter" element={<PotterPage />} />
             <Route element={<Layout />}>
               <Route index element={<HomePage />} />
               <Route path="shop" element={<ShopPage />} />

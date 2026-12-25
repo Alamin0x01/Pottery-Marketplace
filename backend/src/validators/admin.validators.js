@@ -36,6 +36,11 @@ export const pottersQuery = listQuery.extend({
   district: districtSchema.optional(),
 });
 
+const photoId = z.string().regex(/^[a-f0-9]{32}$/);
+export const photoListQuery = z.strictObject({ cursor: photoId.optional() });
+export const photoParams = z.strictObject({ id: potterId, photoId });
+export const photoReviewBody = z.strictObject({ status: z.enum(['approved', 'rejected']) });
+
 export const potterParams = z.strictObject({ id: potterId });
 export const potterBody = potterAdminCreateSchema;
 export const potterPatchBody = potterAdminUpdateSchema;

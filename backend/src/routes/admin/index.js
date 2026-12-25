@@ -1,3 +1,5 @@
+import { z } from 'zod';
+import { listingSchema } from '../../services/gemini.service.js';
 import { Router } from 'express';
 import { ADMIN_ROLES } from '../../db/enums.js';
 import { authenticateUser } from '../../middleware/authUser.js';
@@ -23,6 +25,9 @@ import {
   listQuery,
   noQuery,
   ordersQuery,
+  photoListQuery,
+  photoParams,
+  photoReviewBody,
   potterBody,
   potterParams,
   potterPatchBody,
@@ -61,6 +66,28 @@ export function createAdminRouter({ auth, repos, logger, config }) {
   router.get('/search', validate({ query: searchQuery }), c.search);
   router.get('/admins', requireRole('superadmin'), validate({ query: listQuery }), c.admins);
   router.get('/meta', validate({ query: noQuery }), m.meta);
+
+  router.get('/potters/:id/photos', validate({ params: potterParams, query: photoListQuery }), async (req, res) => {
+    const { params, query } = req.valid;
+    res.set('Cache-Control', 'private, no-store').json(await repos.submissions.listForAdmin(params.id, query));
+  });
+  router.patch('/potters/:id/photos/:photoId', denyDemo,
+    validate({ params: photoParams, query: noQuery, body: photoReviewBody }), async (req, res) => {
+      const { params, body } = req.valid;
+      res.json(await repos.submissions.review(params.id, params.photoId, body.status, req.user.uid));
+    });
+
+  router.post('/potters/:id/photos/:photoId/generate', denyDemo, adminLimiter({ limit: 5 }),
+    validate({ params: photoParams, query: noQuery, body: emptyBody }), async (req, res) => {
+      res.json(await repos.drafts.generate(req.valid.params, req.user.uid, config.gemini));
+    });
+  router.put('/potters/:id/photos/:photoId/draft', denyDemo,
+    validate({ params: photoParams, query: noQuery, body: z.strictObject({
+      listing: listingSchema, version: z.number().int().nonnegative(),
+    }) }), async (req, res) => {
+      const { listing, version } = req.valid.body;
+      res.json(await repos.drafts.save(req.valid.params, req.user.uid, listing, version));
+    });
 
   router.post('/potters', validate({ query: noQuery, body: potterBody }), m.createPotter);
   router.get('/potters', validate({ query: pottersQuery }), m.listPotters);

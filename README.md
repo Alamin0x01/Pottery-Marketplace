@@ -9,6 +9,7 @@ Requirements: [docs/cloudcamp.pdf](docs/cloudcamp.pdf) · Design and roadmap: [d
 ## Features
 
 **Built**
+* **[Potter photo submissions](docs/POTTER_PHOTOS.md)**: linked potters can sign in at /potter, capture or select a photo, preview it and save it privately in Firestore for review.
 * **Customer marketplace** (`web/`): browse and filter products and categories, product details, featured potters, cart, checkout with Bangladesh districts, order confirmation, order tracking, sign-in, profile, saved addresses and order history.
 * **Admin dashboard** (`admin/`): role-based sign-in (`admin`, `superadmin`), overview and activity, orders and products lists, search, admin list (superadmin only).
 * **Potter and device management**: register potters, register and assign devices, issue and revoke device credentials, device events and audit trail.
@@ -17,7 +18,7 @@ Requirements: [docs/cloudcamp.pdf](docs/cloudcamp.pdf) · Design and roadmap: [d
 * **Demo mode**: fixed demo accounts and a demo login panel for judges (development only, see [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md)).
 
 **Planned, not built yet**
-* Photo upload from the potter's device, AI draft listings with Gemini ([specs/001-gemini-listing](specs/001-gemini-listing/spec.md)), RAG, ESP32-S3 firmware, notifications, and a cloud-storage decision for real product photos. Product images today are static demo files.
+* ESP32 photo upload, AI draft listings with Gemini ([specs/001-gemini-listing](specs/001-gemini-listing/spec.md)), RAG, ESP32-S3 firmware, notifications, and publishing submitted photos to the catalogue. Product images today are static demo files.
 
 ## What is used
 

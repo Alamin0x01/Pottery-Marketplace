@@ -1,4 +1,6 @@
+import { createGemini } from './services/gemini.service.js';
 import express from 'express';
+import { createPotterRouter } from './routes/potter.routes.js';
 import helmet from 'helmet';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
@@ -56,6 +58,7 @@ export function createApp({ env, logger, readiness, auth, repos, adminConfig = {
     }),
   );
 
+  if (auth && repos) app.use('/api/potter', createPotterRouter({ auth, repos, logger }));
   app.use(express.json({ limit: '100kb' }));
 
   const healthRouter = createHealthRouter({ readiness });
@@ -65,7 +68,7 @@ export function createApp({ env, logger, readiness, auth, repos, adminConfig = {
   if (auth && repos) {
     app.use(
       '/api/admin',
-      createAdminRouter({ auth, repos, logger, config: { onlineWindowSec: env.DEVICE_ONLINE_WINDOW_SEC, ...adminConfig } }),
+      createAdminRouter({ auth, repos, logger, config: { gemini: createGemini(env), onlineWindowSec: env.DEVICE_ONLINE_WINDOW_SEC, ...adminConfig } }),
     );
     const { publicRouter, customerRouter, ordersRouter } = createMarketplaceRouters({ auth, repos, logger, env, config: marketplaceConfig });
     app.use('/api', publicRouter);

@@ -15,6 +15,7 @@ export function Footer() {
           <h2 className="font-display text-lg text-cream">Shop</h2>
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link className="hover:text-white" to="/shop">All pottery</Link></li>
+            <li><Link className="hover:text-white" to="/potter" lang="bn">কারিগরের ছবি পাঠান</Link></li>
             <li><Link className="hover:text-white" to="/shop?category=Kitchenware">Kitchenware</Link></li>
             <li><Link className="hover:text-white" to="/shop?category=Home%20Decoration">Home decoration</Link></li>
             <li><Link className="hover:text-white" to="/shop?category=Garden">Garden</Link></li>

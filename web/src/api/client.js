@@ -39,9 +39,9 @@ export function toApiClientError(error) {
   });
 }
 
-// Only customer and order requests carry the Firebase ID token; the public catalogue never needs it, so an expired
+// Only account, potter and order requests carry the Firebase ID token; the public catalogue never needs it, so an expired
 // session can never break browsing. The role/identity is read by the backend from the verified token, never sent.
-const needsToken = (url = '') => url.startsWith('/customers') || url.startsWith('/orders');
+const needsToken = (url = '') => url.startsWith('/customers') || url.startsWith('/orders') || url.startsWith('/potter/');
 
 let onSessionInvalid = () => {};
 /** Registered by AuthContext: called when the session can no longer be used (token rejected even after a refresh). */
