@@ -6,10 +6,11 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 
 const NAV = [
-  { to: '/potter', label: 'কারিগর অ্যাপ' },
+  { to: '/', label: 'Home' },
   { to: '/shop', label: 'Shop' },
   { to: '/#craft', label: 'Our craft', hash: true },
-  { to: '/#how-it-works', label: 'How ordering works', hash: true },
+  { to: '/#how-it-works', label: 'How to order', hash: true },
+  { to: '/potter', label: 'কারিগর অ্যাপ' },
 ];
 
 const linkClass = ({ isActive }) => `rounded-full px-3 py-1.5 text-sm font-medium transition ${isActive ? 'bg-beige text-terracotta-700' : 'text-clay-brown hover:bg-beige/70'}`;
@@ -35,7 +36,7 @@ function UserMenu() {
   if (status === 'loading') return <span className="h-9 w-9 animate-pulse rounded-full bg-sand/60" aria-hidden="true" />;
   if (status === 'signed-out') {
     return (
-      <Link to="/login" className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-clay-brown transition hover:bg-beige/70">
+      <Link to="/login" aria-label="Sign in" className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-clay-brown transition hover:bg-beige/70">
         <Icon name="user" className="h-5 w-5" />
         <span className="hidden sm:inline">Sign in</span>
       </Link>
@@ -84,8 +85,8 @@ export function Header() {
   useEffect(() => setOpen(false), [location.pathname, location.hash]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-sand/60 bg-cream/90 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-sand/60 bg-cream/95 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-1 px-2 py-2 min-[400px]:px-4 sm:gap-4 sm:px-6 sm:py-4">
         <Link to="/" aria-label="Mati — home" className="rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500"><Brand /></Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
@@ -105,7 +106,7 @@ export function Header() {
         </div>
       </div>
       {open && (
-        <nav aria-label="Mobile" className="animate-fade-in border-t border-sand/60 bg-cream px-4 py-3 lg:hidden">
+        <nav aria-label="Mobile" className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain animate-fade-in border-t border-sand/60 bg-cream px-4 py-3 lg:hidden">
           {NAV.map((item) => <Link key={item.to} to={item.to} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-beige/60">{item.label}</Link>)}
         </nav>
       )}

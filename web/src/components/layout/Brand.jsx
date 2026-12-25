@@ -14,7 +14,7 @@ export function Brand({ light = false }) {
       <Logo />
       <span className="leading-none">
         <span className={`block font-display text-2xl font-semibold tracking-tight ${light ? 'text-cream' : 'text-clay-brown'}`}>Mati</span>
-        <span className={`mt-1 block text-[10px] uppercase tracking-[0.22em] ${light ? 'text-sand' : 'text-clay-soft'}`}>Handmade pottery</span>
+        <span className={`mt-1 hidden min-[440px]:block text-[10px] uppercase tracking-[0.22em] ${light ? 'text-sand' : 'text-clay-soft'}`}>Handmade pottery</span>
       </span>
     </span>
   );

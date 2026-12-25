@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Container } from '../components/layout/Layout.jsx';
-import { ButtonLink } from '../components/ui/Button.jsx';
+import { CollectionHero } from '../components/shop/CollectionHero.jsx';
+import '../storefront.css';
 import { Icon } from '../components/ui/Icon.jsx';
 import { EmptyState, ErrorState } from '../components/ui/States.jsx';
 import { ProductCard, ProductCardSkeleton, ProductGrid } from '../components/shop/ProductCard.jsx';
@@ -27,18 +28,19 @@ const ViewAll = ({ to, children = 'View all' }) => (
 );
 
 function FeaturedProducts() {
-  // Prefer pieces an admin marked as featured; if none are, honestly show the newest arrivals instead.
+  // Fill a short featured row with recent listings without repeating pieces.
   const state = useAsync(async (signal) => {
     const featured = await storeApi.products({ featured: 'true', limit: 4 }, signal);
-    if (featured.items.length > 0) return { items: featured.items, featured: true };
+    if (featured.items.length === 4) return { items: featured.items, featured: true };
     const newest = await storeApi.products({ limit: 4 }, signal);
-    return { items: newest.items, featured: false };
+    const items = [...new Map([...featured.items, ...newest.items].map(p => [p.id, p])).values()];
+    return { items: items.slice(0, 4), featured: featured.items.length > 0 };
   }, []);
   const { data, error, loading, reload } = state;
   return (
-    <section className="py-16" aria-labelledby="featured-heading">
+    <section className="py-10 sm:py-14" aria-labelledby="featured-heading">
       <Container>
-        <SectionHeading eyebrow={data?.featured === false ? 'Just arrived' : 'Handpicked'} title={data?.featured === false ? 'New arrivals' : 'Featured pottery'} action={<ViewAll to="/shop">Shop all pottery</ViewAll>} />
+        <SectionHeading eyebrow={data?.featured === false ? 'Fresh from the kiln' : 'Handpicked & new'} title={data?.featured === false ? 'New arrivals' : 'Shop the edit'} action={<ViewAll to="/shop">Shop all pottery</ViewAll>} />
         <span id="featured-heading" className="sr-only">Featured pottery</span>
         {error && !data ? (
           <ErrorState error={error} onRetry={reload} />
@@ -60,7 +62,7 @@ function PopularCategories() {
   return (
     <section className="bg-beige/50 py-16">
       <Container>
-        <SectionHeading eyebrow="Browse" title="Popular categories" />
+        <SectionHeading eyebrow="Browse" title="Shop by category" />
         {error && !data ? (
           <ErrorState error={error} onRetry={reload} compact />
         ) : loading && !data ? (
@@ -132,42 +134,25 @@ const STEPS = [
 
 export function HomePage() {
   return (
-    <>
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#fffaf2] to-[#f4e5d3]">
-        <Container className="grid items-center gap-7 py-9 md:grid-cols-2 md:gap-12 md:py-12">
-          <div className="animate-fade-up">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-terracotta-600">Handmade in Bangladesh</p>
-            <h1 className="mt-4 text-5xl leading-[1.05] text-clay-brown sm:text-6xl">Pottery shaped <em className="block text-terracotta-600">by hand.</em></h1>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-clay-soft">
-              Meet the makers behind the clay. Explore water pots, vases and cookware, then talk directly to the potter about your order.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink to="/shop" size="lg">Shop the collection <Icon name="arrow" className="h-5 w-5" /></ButtonLink>
-              <ButtonLink to="/#how-it-works" size="lg" variant="secondary">How ordering works</ButtonLink>
-            </div>
-          </div>
-          <img src="/images/products/clay-vase.jpg" alt="Handmade terracotta vase" width="1024" height="1024" className="mx-auto aspect-square w-full max-w-md rounded-b-3xl rounded-t-full object-cover shadow-lg" />
-        </Container>
-      </section>
-
+    <div className="shop-front">
+      <CollectionHero />
       <FeaturedProducts />
       <PopularCategories />
       <FeaturedPotters />
 
-      <section id="craft" className="bg-clay-brown py-20 text-cream">
+      <section id="craft" className="scroll-mt-20 bg-clay-brown py-12 md:py-20 text-cream">
         <Container className="grid gap-12 md:grid-cols-2 md:items-center">
-          <div>
+          <img loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" src="/images/products/tableware-collection.jpg" alt="A collection of terracotta cups, plates and lidded pots" />
+          <div className="space-y-4 text-base leading-relaxed text-sand sm:text-lg">
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-terracotta-200">Our craft</p>
-            <h2 className="mt-3 text-4xl sm:text-5xl">A tradition made one piece at a time</h2>
-          </div>
-          <div className="space-y-4 text-lg leading-relaxed text-sand">
+            <h2 className="mt-3 text-4xl text-cream sm:text-5xl">A tradition shaped by hand</h2>
             <p>Pottery has been part of village life in Bangladesh for generations. Clay is dug from the riverbank, shaped on the wheel or by hand, dried in the sun and fired in a kiln.</p>
-            <p>Potters photograph their work with a phone or laptop. Our team reviews each photo and checks the listing before it appears in the shop.</p>
+            <p>Follow the curves of a rim or the grooves along a cup. Each small variation tells you something about the hands that shaped it.</p>
           </div>
         </Container>
       </section>
 
-      <section className="py-20" aria-labelledby="why-heading">
+      <section className="py-12 md:py-20" aria-labelledby="why-heading">
         <Container>
           <SectionHeading eyebrow="Why handmade" title="Why choose handmade pottery" />
           <span id="why-heading" className="sr-only">Why choose handmade pottery</span>
@@ -188,7 +173,7 @@ export function HomePage() {
         </Container>
       </section>
 
-      <section id="how-it-works" className="bg-beige/60 py-20">
+      <section id="how-it-works" className="scroll-mt-20 bg-beige/60 py-12 md:py-20">
         <Container>
           <SectionHeading eyebrow="Simple and personal" title="How ordering works" />
           <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -203,6 +188,6 @@ export function HomePage() {
           <p className="mt-8 flex items-start gap-2 text-sm text-clay-soft"><Icon name="phone" className="mt-0.5 h-4 w-4 shrink-0 text-terracotta-600" />Orders are requests, not purchases: the potter is never assumed to have accepted until you hear from them.</p>
         </Container>
       </section>
-    </>
+    </div>
   );
 }

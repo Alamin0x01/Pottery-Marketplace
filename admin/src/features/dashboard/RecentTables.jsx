@@ -54,7 +54,7 @@ export function RecentProducts({ state }) {
   return (
     <Card title="Recent products" subtitle="Newest listings, including drafts" action={<SeeAll to="/products" />}>
       {loading && !data ? <TableSkeleton /> : error && !data ? <ErrorState error={error} onRetry={reload} compact /> : data.items.length === 0 ? (
-        <EmptyState icon="products" title="No products yet" description="Photos taken on potter devices appear here as drafts." />
+        <EmptyState icon="products" title="No products yet" description="Open Potters to review submitted photos and create listings." />
       ) : (
         <ul className="divide-y divide-line">
           {data.items.map((p) => (

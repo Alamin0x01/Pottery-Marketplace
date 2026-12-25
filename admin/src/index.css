@@ -27,3 +27,14 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media (max-width: 639px) {
+  :where(input, textarea, select):not([type="checkbox"], [type="radio"]) {
+    font-size: 1rem;
+  }
+  :where(button, a[role="button"]):not([hidden]) {
+    min-height: 44px;
+  }
+  main { padding-bottom: max(4.5rem, env(safe-area-inset-bottom)); }
+
+}

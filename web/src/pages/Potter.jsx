@@ -1,3 +1,4 @@
+import { Logo } from '../components/layout/Brand.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -126,9 +127,9 @@ function Studio() {
   }}>আবার চেষ্টা করুন</button></> : <p>অপেক্ষা করুন…</p>;
 
   return <>
-    <h1 className="text-2xl font-semibold">{draft ? 'ছবিটি ঠিক আছে?' : camera ? 'পণ্যটি ফ্রেমে রাখুন' : 'স্বাগতম, ' + data.name}</h1>
+    <h1 className="wrap-anywhere text-xl font-semibold sm:text-2xl">{draft ? 'ছবিটি ঠিক আছে?' : camera ? 'পণ্যটি ফ্রেমে রাখুন' : 'স্বাগতম, ' + data.name}</h1>
     {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error}</p>}
-    {!camera && !draft && !sent && <p className="text-clay-soft">আলোতে পুরো পণ্যটি ফ্রেমে রাখুন। ছবিতে যেন কারও মুখ না থাকে।</p>}
+    {!camera && !draft && !sent && <p className="text-clay-soft">ভালো আলোতে পুরো পণ্যটি ফ্রেমে রাখুন। ছবিতে যেন কারও মুখ না থাকে।</p>}
     {sent && <p role="status" className="rounded-xl bg-green-100 p-4 text-green-900">✓ ছবি সেভ হয়েছে। এখন পর্যালোচনার অপেক্ষায়।</p>}
     {camera ? <Camera onPhoto={preview} onClose={() => setCamera(false)} onError={(message) => {
       setCamera(false); setError(message);
@@ -153,7 +154,7 @@ function Studio() {
       <button disabled={busy} className={secondary} onClick={() => gallery.current.click()}>{busy ? 'ছবি তৈরি হচ্ছে…' : 'গ্যালারি থেকে ছবি নিন'}</button>
       <div className="flex flex-wrap items-center justify-between gap-2 pt-5">
         <h2 className="text-lg font-semibold">আমার সাম্প্রতিক ছবি</h2>
-        <button type="button" disabled={busy} className="rounded-xl border border-line px-3 py-2 text-sm" onClick={() => { setError(''); setData(null); setRetry(n => n + 1); }}>আবার দেখুন</button>
+        <button type="button" disabled={busy} className="rounded-xl border border-line px-3 py-2 text-sm" onClick={() => { setError(''); setSent(false); setData(null); setRetry(n => n + 1); }}>আবার দেখুন</button>
       </div>
       {!data.items.length && <p>এখনও কোনো ছবি পাঠাননি।</p>}
       <div className="grid grid-cols-2 gap-3">{data.items.map((item) => <figure key={item.id}>
@@ -166,10 +167,10 @@ function Studio() {
 
 export function PotterPage() {
   const { status, user, logout } = useAuth();
-  return <main lang="bn" className="mx-auto min-h-screen max-w-lg space-y-4 px-5 py-7 text-clay-brown">
-    <header className="mb-9 flex items-center justify-between border-b border-sand pb-5">
-      <Link className="text-xl font-bold text-terracotta-700" to="/">মাটি · কারিগর</Link>
-      {user && <button className="cursor-pointer p-2 underline" onClick={logout}>বের হন</button>}
+  return <main lang="bn" className="mx-auto min-h-screen max-w-lg space-y-4 px-4 py-3 sm:px-5 sm:py-7 text-clay-brown">
+    <header className="mb-5 flex items-center justify-between border-b border-sand pb-3 sm:mb-9 sm:pb-5">
+      <Link className="inline-flex items-center gap-2 text-xl font-bold text-terracotta-700" to="/"><Logo className="h-9 w-9" />মাটি · কারিগর</Link>
+      {user && <button className="cursor-pointer rounded-full border border-sand bg-white px-3 text-sm" onClick={logout}>বের হন</button>}
     </header>
     {status === 'loading' ? 'অপেক্ষা করুন…' : user ? <Studio key={user.uid} /> : <Login />}
   </main>;

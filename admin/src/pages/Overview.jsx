@@ -73,18 +73,14 @@ export function OverviewPage() {
 
       <section aria-label="Key figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total Potters" icon="potters" loading={loading && missing} value={v((c) => c.potters.total)} hint={k && `${formatNumber(k.potters.active)} active`} to="/potters" />
-        <StatCard label="Total Devices" icon="devices" accent="slate" loading={loading && missing} value={v((c) => c.devices.total)} hint={k && `${formatNumber(k.devices.unassigned)} unassigned · ${formatNumber(k.devices.disabled + k.devices.lost)} disabled/lost`} to="/devices" />
-        <StatCard label="Online Devices" icon="devices" accent="green" loading={loading && missing} value={v((c) => c.devices.online)} hint={k && `Seen in the last ${formatDuration(k.devices.onlineWindowSec)}`} to="/devices?status=active" />
-        <StatCard label="Offline Devices" icon="devices" accent="amber" loading={loading && missing} value={v((c) => c.devices.offline)} hint={k && 'Active but not seen recently'} to="/devices?status=offline" />
         <StatCard label="Total Products" icon="products" loading={loading && missing} value={v((c) => c.products.total)} hint={k && 'Excluding removed'} to="/products" />
-        <StatCard label="Pending Product Approvals" icon="products" accent="amber" loading={loading && missing} value={v((c) => c.products.pendingApproval)} hint={k && 'Waiting for admin review'} to="/products" />
         <StatCard label="Total Orders" icon="orders" loading={loading && missing} value={v((c) => c.orders.total)} hint={k && 'All time'} to="/orders" />
-        <StatCard label="Pending Orders" icon="orders" accent="amber" loading={loading && missing} value={v((c) => c.orders.pending)} hint={k && 'Not yet delivered to a potter'} to="/orders" />
+        <StatCard label="Pending Orders" icon="orders" accent="amber" loading={loading && missing} value={v((c) => c.orders.pending)} hint={k && 'Awaiting contact'} to="/orders?status=pending" />
       </section>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <OrdersChartCard summary={summary} error={error} loading={loading} onRetry={refreshAll} />
-        <DeviceConnectivityCard summary={summary} error={error} loading={loading} onRetry={refreshAll} />
+        <StatCard label="Listings in review" icon="products" accent="amber" loading={loading && missing} value={v((c) => c.products.pendingApproval)} hint={k && 'For new photos, open Potters'} to="/products?status=pending_review" />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -93,6 +89,15 @@ export function OverviewPage() {
       </div>
 
       <ActivityFeed state={activity} />
+      <details>
+        <summary className="cursor-pointer py-3 font-semibold">Device connectivity</summary>
+        <div className="mb-4 grid gap-4 lg:grid-cols-3">
+          <StatCard label="Total Devices" icon="devices" accent="slate" loading={loading && missing} value={v((c) => c.devices.total)} hint={k && `${formatNumber(k.devices.unassigned)} unassigned · ${formatNumber(k.devices.disabled + k.devices.lost)} disabled/lost`} to="/devices" />
+          <StatCard label="Online Devices" icon="devices" accent="green" loading={loading && missing} value={v((c) => c.devices.online)} hint={k && `Seen in the last ${formatDuration(k.devices.onlineWindowSec)}`} to="/devices?status=active" />
+          <StatCard label="Offline Devices" icon="devices" accent="amber" loading={loading && missing} value={v((c) => c.devices.offline)} hint={k && 'Active but not seen recently'} to="/devices?status=offline" />
+        </div>
+        <DeviceConnectivityCard summary={summary} error={error} loading={loading} onRetry={refreshAll} />
+      </details>
     </div>
   );
 }

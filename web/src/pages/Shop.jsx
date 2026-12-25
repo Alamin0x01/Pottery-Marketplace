@@ -144,7 +144,7 @@ export function ShopPage() {
 
   return (
     <Container>
-      <PageTitle title="The pottery shop" subtitle="Handmade pieces from village potters across Bangladesh. Orders are requests: the potter calls you to agree the price." />
+      <PageTitle title="The collection" subtitle="Explore handmade pottery by shape, use or price. Your potter will call to confirm your order." />
 
       <div className="flex flex-wrap items-center gap-3 border-y border-sand/70 py-4">
         <div className="relative min-w-56 flex-1">

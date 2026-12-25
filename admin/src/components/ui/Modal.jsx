@@ -40,8 +40,8 @@ export function Modal({ title, description, onClose, locked = false, children, f
   }, []);
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-charcoal/40 p-4 sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && !locked && onClose?.()}>
-      <div ref={panel} role="dialog" aria-modal="true" aria-label={title} className={`w-full ${size} rounded-xl border border-line bg-white shadow-xl`}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-charcoal/40 p-2 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && !locked && onClose?.()}>
+      <div ref={panel} role="dialog" aria-modal="true" aria-label={title} className={`max-h-[calc(100dvh-2rem)] w-full ${size} overflow-y-auto overscroll-contain rounded-2xl border border-line bg-white shadow-xl`}>
         <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div>
             <h2 className="text-base font-semibold text-charcoal">{title}</h2>
@@ -53,8 +53,8 @@ export function Modal({ title, description, onClose, locked = false, children, f
             </button>
           )}
         </header>
-        <div className="max-h-[70vh] overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-line bg-stone-50/60 px-5 py-3">{footer}</footer>}
+        <div className="px-4 py-4 sm:px-5">{children}</div>
+        {footer && <footer className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t border-line bg-stone-50 px-3 sm:px-5 py-3">{footer}</footer>}
       </div>
     </div>
   );

@@ -87,7 +87,7 @@ test('an admin granted by the trusted process can read /me; the role comes from 
     const fresh = await emulatorSignIn(publicOne.email, PASSWORD);
     const me = await api.get('/api/admin/me', fresh);
     assert.equal(me.status, 200);
-    assert.deepEqual(me.body, { uid: publicOne.uid, email: publicOne.email, role: 'admin', name: 'Later Admin', active: true });
+    assert.deepEqual(me.body, { uid: publicOne.uid, email: publicOne.email, role: 'admin', name: 'Later Admin', active: true, demo: false });
   } finally {
     await api.close();
   }

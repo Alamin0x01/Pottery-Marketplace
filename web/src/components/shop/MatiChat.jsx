@@ -67,17 +67,17 @@ export function MatiChat() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 z-50 sm:bottom-6 sm:right-6">
       <button ref={launcher} type="button" hidden={open} aria-expanded={open} aria-controls="mati-chat"
         onClick={() => setOpen(true)}
-        className="flex cursor-pointer items-center gap-2 rounded-full bg-[#285744] px-5 py-3 font-semibold text-white shadow-lg hover:bg-[#204434]">
-        <ChatIcon /> মাটি সহকারী
+        className="flex cursor-pointer items-center gap-2 rounded-full bg-[#285744] p-3 sm:px-5 font-semibold text-white shadow-lg hover:bg-[#204434]">
+        <ChatIcon /> <span className="sr-only sm:not-sr-only">মাটি সহকারী</span>
       </button>
       {open && (
         <section id="mati-chat" aria-label="Mati assistant" onKeyDown={(event) => {
           if (event.key === 'Escape') { setOpen(false); requestAnimationFrame(() => launcher.current?.focus()); }
-        }} className="flex h-[min(620px,calc(100dvh-5rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-sand bg-cream shadow-2xl">
-          <header className="flex items-center gap-3 bg-[#285744] px-5 py-4 text-white">
+        }} className="flex h-[min(620px,calc(100dvh-3rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-sand bg-cream shadow-2xl">
+          <header className="flex items-center gap-2 bg-[#285744] px-3 py-2 sm:gap-3 sm:px-5 sm:py-4 text-white">
             <ChatIcon />
             <div className="flex-1"><strong lang="bn">মাটি সহকারী</strong><p className="text-xs text-white/80">Mati · বাংলা / English</p></div>
             <button type="button" className="cursor-pointer p-2 text-xs underline" onClick={clear}>Clear</button>

@@ -11,7 +11,7 @@ function ScrollManager() {
     if (hash) {
       const el = document.getElementById(decodeURIComponent(hash.slice(1)));
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
         return;
       }
     }
@@ -25,6 +25,7 @@ export function Layout() {
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
       <ScrollManager />
+      <div className="bg-[#284e40] px-3 py-2 text-center text-xs tracking-wide text-cream">Orders confirmed by phone <span aria-hidden="true" className="mx-2 text-[#e7bb91]">✦</span> No online payment</div>
       <Header />
       <main id="main" className="flex-1">
         <Outlet />
